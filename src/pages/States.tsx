@@ -43,6 +43,42 @@ const EXTRA: Row[] = [
     summary: "The finance page with the customer's reply shown.",
   },
   {
+    path: "/buy-car/finance/bank",
+    title: "Finance with ACKO Drive: pick a lender",
+    summary: "Otto lists the lenders who are ready, with rates and terms.",
+  },
+  {
+    path: "/buy-car/finance/apply?bank=hdfc",
+    title: "Finance with ACKO Drive: start the application",
+    summary:
+      "The chosen lender and the documents it needs, then Start my loan application.",
+  },
+  {
+    path: "/buy-car/finance/loan/details?bank=hdfc",
+    title: "Loan application: your details",
+    summary: "Step 1 of 4, prefilled from KYC.",
+  },
+  {
+    path: "/buy-car/finance/loan/amount?bank=hdfc",
+    title: "Loan application: your loan",
+    summary: "Step 2 of 4, amount, months to repay and the estimated payment.",
+  },
+  {
+    path: "/buy-car/finance/loan/documents?bank=hdfc",
+    title: "Loan application: documents",
+    summary: "Step 3 of 4, everything already added.",
+  },
+  {
+    path: "/buy-car/finance/loan/review?bank=hdfc",
+    title: "Loan application: review",
+    summary: "Step 4 of 4, a summary and the consent tick before submitting.",
+  },
+  {
+    path: "/buy-car/finance/loan/submitted?bank=hdfc",
+    title: "Loan application: submitted",
+    summary: "Otto confirms it was sent, with what happens next.",
+  },
+  {
     path: "/buy-car/finance?choice=full",
     title: "Choose how to pay: pay in full",
     summary: "The finance page with the pay-in-full reply shown.",

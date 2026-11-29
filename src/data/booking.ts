@@ -22,6 +22,13 @@ export const DELIVERY_DATE = "12 Dec";
 export const PAPERWORK_DEADLINE = "tomorrow, 6 pm";
 export const CAR_PRICE = 1373780; // placeholder
 export const BALANCE = CAR_PRICE - BOOKING_AMOUNT;
+/** Monthly instalment on a reducing balance, rounded to the rupee. `ratePct` is the yearly rate, e.g. 8.8. */
+export function emi(principal: number, ratePct: number, months: number) {
+  const r = ratePct / 12 / 100;
+  const f = Math.pow(1 + r, months);
+  return Math.round((principal * r * f) / (f - 1));
+}
+
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** After the documents are verified: Otto says the dealer search has started, in a line or two. */
@@ -207,7 +214,7 @@ export const STEPS: BookingStep[] = [
           pitch: "I line up offers from lenders and handle the paperwork.",
           stats: [
             { value: "2 days", label: "approval, about" },
-            { value: "₹21,833", label: "a month, estimated" },
+            { value: inr(emi(BALANCE, 8.8, 84)), label: "a month, estimated" },
           ],
           confirm: "Continue with ACKO Drive finance",
           said: "I'll finance through you.",
@@ -363,3 +370,115 @@ export const QUICK_CHECKS = [
  * Heads-up shown once the dealer search starts. The fee and the cancellation rule are placeholders
  * taken from the reference page: the business must confirm the real policy before this ships.
  */
+
+/* ---- Finance with ACKO Drive: pick a bank, then start the loan application ---- */
+
+export const FINANCE_BANK_PATH = `${BASE}/finance/bank`;
+export const FINANCE_APPLY_PATH = `${BASE}/finance/apply`;
+
+/** Placeholder lenders, rates and terms to show the pattern. Logos are the banks' own marks, copied from the post-booking reference prototype; they need brand clearance before this ships. Real offers come from the lender integrations. */
+export const BANKS = [
+  {
+    id: "hdfc",
+
+    name: "HDFC Bank",
+    short: "HDFC",
+    rate: "8.8%",
+    kind: "Fixed rate",
+    noForeclosure: "6 months",
+  },
+  {
+    id: "bob",
+
+    name: "Bank of Baroda",
+    short: "Bank of Baroda",
+    rate: "8.1%",
+    kind: "Floating rate",
+    noForeclosure: "3 months",
+  },
+  {
+    id: "icici",
+
+    name: "ICICI Bank",
+    short: "ICICI",
+    rate: "8.8%",
+    kind: "Fixed rate",
+    noForeclosure: "1 month",
+  },
+  {
+    id: "boi",
+
+    name: "Bank of India",
+    short: "Bank of India",
+    rate: "8%",
+    kind: "Floating rate",
+    noForeclosure: "12 months",
+  },
+  {
+    id: "canara",
+
+    name: "Canara Bank",
+    short: "Canara",
+    rate: "8%",
+    kind: "Fixed rate",
+    noForeclosure: "6 months",
+  },
+] as const;
+export type BankId = (typeof BANKS)[number]["id"];
+
+export type LoanDoc = {
+  title: string;
+  why: string;
+  icon: "id" | "money" | "bank" | "doc" | "home" | "photo" | "business";
+};
+/** What the bank usually asks for, by how the customer earns. Placeholder: each bank's list will differ. */
+export const LOAN_DOCS: Record<"salaried" | "self", LoanDoc[]> = {
+  salaried: [
+    { title: "Aadhaar + PAN", why: "For identity verification", icon: "id" },
+    {
+      title: "3 months' salary slips",
+      why: "To verify your income",
+      icon: "money",
+    },
+    {
+      title: "6 months' bank statement",
+      why: "To verify your banking activity",
+      icon: "bank",
+    },
+    {
+      title: "Form 16 · last 2 years",
+      why: "To verify your tax details",
+      icon: "doc",
+    },
+    {
+      title: "Current address proof",
+      why: "Any one valid document",
+      icon: "home",
+    },
+    { title: "Passport-size photo", why: "Recent colour photo", icon: "photo" },
+  ],
+  self: [
+    { title: "Aadhaar + PAN", why: "For identity verification", icon: "id" },
+    {
+      title: "ITR · last 2 years",
+      why: "To verify your tax details",
+      icon: "doc",
+    },
+    {
+      title: "6 months' bank statement",
+      why: "To verify your banking activity",
+      icon: "bank",
+    },
+    {
+      title: "GST / business proof",
+      why: "Registration, GST, or shop act license",
+      icon: "business",
+    },
+    {
+      title: "Current address proof",
+      why: "Any one valid document",
+      icon: "home",
+    },
+    { title: "Passport-size photo", why: "Recent colour photo", icon: "photo" },
+  ],
+};

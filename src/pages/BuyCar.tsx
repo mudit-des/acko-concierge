@@ -15,6 +15,7 @@ import {
   inr,
   CAR,
   DELIVERY_DATE,
+  FINANCE_BANK_PATH,
   PAPERWORK_DEADLINE,
   START_PATH,
   stageTarget,
@@ -346,7 +347,12 @@ export default function BuyCar({
                 size="md"
                 fullWidth
                 onClick={() =>
-                  navigate(`${current.path}?choice=${selectedOption.value}`)
+                  // Financing through ACKO Drive goes on to pick a lender; the other two stay on this page.
+                  navigate(
+                    selectedOption.value === "us"
+                      ? FINANCE_BANK_PATH
+                      : `${current.path}?choice=${selectedOption.value}`,
+                  )
                 }
               >
                 {selectedOption.confirm}
@@ -369,12 +375,7 @@ export default function BuyCar({
                 {current.action.label}
               </Button>
             ) : delivered ? (
-              <Button
-                size="md"
-                fullWidth
-                variant="secondary"
-                onClick={() => navigate(START_PATH)}
-              >
+              <Button size="md" fullWidth onClick={() => navigate(START_PATH)}>
                 Back to the start (demo)
               </Button>
             ) : (
@@ -386,12 +387,7 @@ export default function BuyCar({
                 >
                   Nothing needed from you. We'll message you here.
                 </Typography>
-                <Button
-                  size="md"
-                  fullWidth
-                  variant="secondary"
-                  onClick={() => navigate(nextHref)}
-                >
+                <Button size="md" fullWidth onClick={() => navigate(nextHref)}>
                   Show next update (demo)
                 </Button>
               </>

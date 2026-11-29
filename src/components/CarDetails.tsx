@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "@acko/icons";
+import { Car, ChevronDown, ChevronUp } from "@acko/icons";
 import { Typography } from "@acko/typography";
-import { CAR_NUMBERS, CAR_PRICING, DELIVERY_DATE } from "../data/booking";
+import {
+  BALANCE,
+  CAR_NUMBERS,
+  CAR_PRICING,
+  DELIVERY_DATE,
+  inr,
+} from "../data/booking";
 
 /**
  * The car's details, collapsed: one row that opens to the arrival date, engine and chassis numbers and how the
@@ -16,16 +22,26 @@ export function CarDetails() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="car-details"
-        className="flex min-h-56 w-full items-center justify-between gap-12 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-selection-default"
+        className="flex min-h-64 w-full items-center justify-between gap-12 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-selection-default"
       >
-        <span className="flex flex-col">
-          <Typography textStyle="label-md-semibold">Car details</Typography>
-          <Typography textStyle="helper-sm-regular" color="secondary">
-            Engine and chassis numbers, and how the balance adds up
-          </Typography>
+        <span className="flex min-w-0 items-center gap-12">
+          <span
+            className="grid size-40 shrink-0 place-items-center rounded-full text-brand-primary500 [&_svg]:size-24"
+            style={{ backgroundColor: "var(--brandPrimary100)" }}
+            aria-hidden="true"
+          >
+            <Car />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <Typography textStyle="label-md-semibold">Car details</Typography>
+            <Typography textStyle="helper-sm-regular" color="secondary">
+              {`Arrives ${DELIVERY_DATE} · ${inr(BALANCE)} to pay`}
+            </Typography>
+          </span>
         </span>
         <span
-          className="shrink-0 text-text-secondary [&_svg]:size-20"
+          className="grid size-32 shrink-0 place-items-center rounded-full text-text-secondary [&_svg]:size-20"
+          style={{ backgroundColor: "var(--surfacePageSecondary)" }}
           aria-hidden="true"
         >
           {open ? <ChevronUp /> : <ChevronDown />}

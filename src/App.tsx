@@ -1,11 +1,20 @@
 import { useEffect } from "react";
 import BuyCar from "./pages/BuyCar";
 import Documents from "./pages/Documents";
+import { FinanceApply, FinanceBank } from "./pages/Finance";
+import LoanApplication from "./pages/LoanApplication";
+import { LOAN_BASE, isLoanStep } from "./data/loan";
 import Chat from "./pages/Chat";
 import Story from "./pages/Story";
 import States from "./pages/States";
 import StyleGuide from "./pages/StyleGuide";
-import { DOCUMENTS_PATH, START_PATH, STEPS } from "./data/booking";
+import {
+  DOCUMENTS_PATH,
+  FINANCE_APPLY_PATH,
+  FINANCE_BANK_PATH,
+  START_PATH,
+  STEPS,
+} from "./data/booking";
 import { navigate, useLocation } from "./router";
 
 /*
@@ -24,6 +33,10 @@ import { navigate, useLocation } from "./router";
 export default function App() {
   const { path, search } = useLocation();
   const stepIndex = STEPS.findIndex((s) => s.path === path);
+
+  const loanStep = path.startsWith(`${LOAN_BASE}/`)
+    ? path.slice(LOAN_BASE.length + 1)
+    : "";
 
   const redirect =
     path === "/" || path === "/welcome"
@@ -47,6 +60,9 @@ export default function App() {
     path === "/states" ||
     path === "/style-guide" ||
     path === DOCUMENTS_PATH ||
+    path === FINANCE_BANK_PATH ||
+    path === FINANCE_APPLY_PATH ||
+    isLoanStep(loanStep) ||
     stepIndex >= 0;
 
   useEffect(() => {
@@ -58,6 +74,10 @@ export default function App() {
   if (stepIndex >= 0)
     return <BuyCar key={path} step={stepIndex} search={search} />;
   if (path === DOCUMENTS_PATH) return <Documents />;
+  if (isLoanStep(loanStep))
+    return <LoanApplication key={path} step={loanStep} search={search} />;
+  if (path === FINANCE_BANK_PATH) return <FinanceBank />;
+  if (path === FINANCE_APPLY_PATH) return <FinanceApply search={search} />;
   if (path === "/story") return <Story />;
   if (path === "/chat") return <Chat />;
   if (path === "/chat-1") return <Chat browse path="/chat-1" />;
