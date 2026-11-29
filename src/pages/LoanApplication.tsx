@@ -109,28 +109,9 @@ export default function LoanApplication({
     } as const
   )[step];
 
-  const attention =
-    step === "submitted"
-      ? undefined
-      : missing
-        ? {
-            tier: "problem" as const,
-            cta: "Act now",
-            onAct: () =>
-              document
-                .querySelector('[aria-label="Loan documents"]')
-                ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-          }
-        : {
-            tier: "action" as const,
-            cta: "Continue",
-            onAct: action[1],
-          };
-
   return (
     <Shell
       status={status}
-      attention={attention}
       action={
         <Button
           size="md"

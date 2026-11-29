@@ -103,22 +103,6 @@ export default function BuyCar({
     ? nextStep.path + (choiceParam ? `?choice=${choiceParam}` : "")
     : START_PATH;
 
-  // The customer's turn: the calm tier, with a short verb and what a tap does.
-  const attention =
-    gated && selectedOption
-      ? {
-          tier: "action" as const,
-          cta: "Choose",
-          onAct: () => flash(groupRefs.current[step]),
-        }
-      : current.action && step !== 1
-        ? {
-            tier: "action" as const,
-            cta: current.id === "confirmed" ? "Choose" : "Continue",
-            onAct: () => navigate(current.action!.to),
-          }
-        : null;
-
   const status = verifying
     ? "Verifying your documents"
     : hasGate && choiceParam
@@ -174,7 +158,6 @@ export default function BuyCar({
                   busy,
                   stage: stageNow,
                   allDone: delivered,
-                  attention: attention ?? undefined,
                 }
               : undefined
           }
