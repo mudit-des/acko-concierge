@@ -54,8 +54,11 @@ export function Shell({
   children,
   action,
   busy = true,
+  stage,
 }: {
   status: string;
+  /** Which stage of the booking this screen belongs to (an index into STAGES). Defaults to paying. */
+  stage?: number;
   /** In progress (orange dot) or done (green dot). */
   busy?: boolean;
   children: React.ReactNode;
@@ -73,7 +76,7 @@ export function Shell({
             image: CAR.image,
             status,
             busy,
-            stage: FINANCE.stage,
+            stage: stage ?? FINANCE.stage,
             allDone: false,
           }}
           onBack={() =>

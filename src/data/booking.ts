@@ -53,17 +53,17 @@ export const STAGES: { title: string; line: string; icon: IconType }[] = [
   },
   {
     title: "We sort the money",
-    line: "Finance through us or your own bank. Your call.",
+    line: "Finance it with us or your own bank, or pay in full. Your call.",
     icon: Money,
   },
   {
     title: "Insurance and registration",
-    line: "Your ACKO policy and the RTO work, handled.",
+    line: "Your cover, any add-ons, and the RTO registration, handled.",
     icon: Coverage,
   },
   {
     title: "Your car arrives",
-    line: `Delivery by ${DELIVERY_DATE}.`,
+    line: `Pick your handover slot. Delivery by ${DELIVERY_DATE}.`,
     icon: Delivery,
   },
 ];

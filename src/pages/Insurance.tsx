@@ -143,6 +143,7 @@ export default function Insurance({ step }: { step: InsStep }) {
     <Shell
       status={status}
       busy={step !== "covered" && step !== "scheduled"}
+      stage={step === "schedule" || step === "scheduled" ? 4 : 3}
       action={<div className="flex flex-col gap-8">{bar}</div>}
     >
       {step === "addons" && (

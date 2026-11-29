@@ -68,6 +68,7 @@ export default function FullPayment({ step }: { step: FullStep }) {
     <Shell
       status={status}
       busy={step !== "confirmed"}
+      stage={step === "insurance" ? 3 : 2}
       action={
         <Button size="md" fullWidth onClick={action[1]}>
           {action[0]}
