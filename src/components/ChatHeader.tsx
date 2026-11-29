@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, Close } from "@acko/icons";
-import { Button } from "@acko/button";
+import { ChevronDown } from "@acko/icons";
+import { Drawer } from "@acko/drawer";
 import { Typography } from "@acko/typography";
 import { STAGES } from "../data/booking";
 import type { MascotMood } from "./Mascot";
@@ -65,13 +65,6 @@ export function ChatHeader({
 
   return (
     <>
-      {stepsOpen && (
-        <div
-          className="fixed inset-0 bg-text-primary/10"
-          onClick={() => setStepsOpen(false)}
-          aria-hidden="true"
-        />
-      )}
       <header className={header} style={{ zIndex: "var(--zSticky)" }}>
         <OttoHeader mood={mood} talking={talking} onBack={onBack} />
 
@@ -80,7 +73,7 @@ export function ChatHeader({
           onClick={() => setStepsOpen((o) => !o)}
           aria-expanded={stepsOpen}
           aria-controls="booking-steps"
-          aria-label={`${car.name}, ${car.status}. ${stepsOpen ? "Hide" : "Show"} all steps`}
+          aria-label={`${car.name}, ${car.status}. Show all steps`}
           className="mt-4 flex min-h-56 w-full items-center gap-12 border-y border-border-default-soft py-8 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-selection-default"
         >
           <img
@@ -110,52 +103,33 @@ export function ChatHeader({
             className="shrink-0 text-text-secondary [&_svg]:size-20"
             aria-hidden="true"
           >
-            {stepsOpen ? <ChevronUp /> : <ChevronDown />}
+            <ChevronDown />
           </span>
         </button>
-
-        {stepsOpen && (
-          <div
-            id="booking-steps"
-            role="dialog"
-            aria-label="Your booking steps"
-            className="reveal-up absolute inset-x-12 top-full mt-4 max-h-[70svh] overflow-auto rounded-3xl border border-border-default-soft bg-surface-card-default p-8 shadow-l"
-          >
-            <div className="flex items-center justify-between gap-8 px-12 pt-8 pb-4">
-              <Typography textStyle="label-lg-semibold" as="h2">
-                Your booking
-              </Typography>
-              <span className="flex items-center gap-4">
-                <Typography textStyle="helper-sm-regular" color="secondary">
-                  Step {stepNo} of {total}
-                </Typography>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  iconLeft={<Close aria-hidden="true" />}
-                  aria-label="Close"
-                  onClick={() => setStepsOpen(false)}
-                >
-                  Close
-                </Button>
-              </span>
-            </div>
-            <StepsTimeline
-              compact
-              stage={car.stage}
-              allDone={car.allDone}
-              onSelect={
-                onSelectStage &&
-                ((i) => {
-                  setStepsOpen(false);
-                  onSelectStage(i);
-                })
-              }
-            />
-          </div>
-        )}
       </header>
+      <Drawer
+        open={stepsOpen}
+        onClose={() => setStepsOpen(false)}
+        side="bottom"
+        className="mx-auto max-w-480"
+        title="Your booking"
+        description={`Step ${stepNo} of ${total}`}
+      >
+        <div id="booking-steps" className="pb-8">
+          <StepsTimeline
+            compact
+            stage={car.stage}
+            allDone={car.allDone}
+            onSelect={
+              onSelectStage &&
+              ((i) => {
+                setStepsOpen(false);
+                onSelectStage(i);
+              })
+            }
+          />
+        </div>
+      </Drawer>
     </>
   );
 }

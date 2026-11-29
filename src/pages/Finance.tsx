@@ -321,6 +321,7 @@ export function FinanceApply({ search }: { search: string }) {
         open={asking}
         onClose={() => setAsking(false)}
         side="bottom"
+        className="mx-auto max-w-480"
         title="Are you applying with a co-applicant?"
         description="You'll complete your details first, then repeat the same steps for your co-applicant."
         footer={

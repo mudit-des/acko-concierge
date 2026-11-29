@@ -28,6 +28,7 @@ export function HelpButton() {
         open={open}
         onClose={() => setOpen(false)}
         side="bottom"
+        className="mx-auto max-w-480"
         title="Need a hand?"
         description={
           requested
@@ -47,8 +48,8 @@ export function HelpButton() {
       >
         <div className="pb-8">
           <Typography textStyle="body-md-regular" color="secondary">
-            You can also keep going here. Otto will see everything
-            you've done so far.
+            You can also keep going here. Otto will see everything you've done
+            so far.
           </Typography>
         </div>
       </Drawer>
