@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import BuyCar from "./pages/BuyCar";
 import Documents from "./pages/Documents";
 import { FinanceApply, FinanceBank } from "./pages/Finance";
+import FullPayment from "./pages/FullPayment";
 import LoanApplication from "./pages/LoanApplication";
+import { FULL_BASE, isFullStep } from "./data/fullPayment";
 import { LOAN_BASE, isLoanStep } from "./data/loan";
 import Chat from "./pages/Chat";
 import Story from "./pages/Story";
@@ -38,6 +40,10 @@ export default function App() {
     ? path.slice(LOAN_BASE.length + 1)
     : "";
 
+  const fullStep = path.startsWith(`${FULL_BASE}/`)
+    ? path.slice(FULL_BASE.length + 1)
+    : "";
+
   const redirect =
     path === "/" || path === "/welcome"
       ? "/story"
@@ -63,6 +69,7 @@ export default function App() {
     path === FINANCE_BANK_PATH ||
     path === FINANCE_APPLY_PATH ||
     isLoanStep(loanStep) ||
+    isFullStep(fullStep) ||
     stepIndex >= 0;
 
   useEffect(() => {
@@ -74,6 +81,7 @@ export default function App() {
   if (stepIndex >= 0)
     return <BuyCar key={path} step={stepIndex} search={search} />;
   if (path === DOCUMENTS_PATH) return <Documents />;
+  if (isFullStep(fullStep)) return <FullPayment key={path} step={fullStep} />;
   if (isLoanStep(loanStep))
     return <LoanApplication key={path} step={loanStep} search={search} />;
   if (path === FINANCE_BANK_PATH) return <FinanceBank />;

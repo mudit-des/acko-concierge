@@ -53,8 +53,11 @@ export function Shell({
   status,
   children,
   action,
+  busy = true,
 }: {
   status: string;
+  /** In progress (orange dot) or done (green dot). */
+  busy?: boolean;
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
@@ -69,7 +72,7 @@ export function Shell({
             name: CAR.name,
             image: CAR.image,
             status,
-            busy: true,
+            busy,
             stage: FINANCE.stage,
             allDone: false,
           }}

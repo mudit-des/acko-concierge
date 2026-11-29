@@ -238,9 +238,10 @@ export const STEPS: BookingStep[] = [
         {
           value: "full",
           title: "Pay in full",
-          pitch: "No loan, no EMI. Pay and your car gets ready for delivery.",
+          pitch:
+            "No loan, no EMI. You pay the dealer directly, and insurance is paid on its own.",
           stats: [
-            { value: inr(BALANCE), label: "due now" },
+            { value: inr(BALANCE - 37000), label: "to the dealer" },
             { value: "No bank wait", label: "fastest to delivery" },
           ],
           confirm: "Pay in full",

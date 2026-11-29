@@ -85,6 +85,29 @@ const EXTRA: Row[] = [
     summary: "Otto confirms it was sent, with what happens next.",
   },
   {
+    path: "/buy-car/pay/full",
+    title: "Pay in full: what you're paying",
+    summary:
+      "The amount to the dealer, the price breakdown and Watch for the dealer's call.",
+  },
+  {
+    path: "/buy-car/pay/verifying",
+    title: "Pay in full: checking with the dealer",
+    summary:
+      "After I've transferred the amount. Waiting for the dealer to confirm.",
+  },
+  {
+    path: "/buy-car/pay/confirmed",
+    title: "Pay in full: payment confirmed",
+    summary: "The dealer has confirmed receipt. Insurance is still ahead.",
+  },
+  {
+    path: "/buy-car/pay/insurance",
+    title: "Pay in full: insurance quote",
+    summary:
+      "The ACKO Drive Shield quote and cover, the last step before delivery.",
+  },
+  {
     path: "/buy-car/finance?choice=full",
     title: "Choose how to pay: pay in full",
     summary: "The finance page with the pay-in-full reply shown.",

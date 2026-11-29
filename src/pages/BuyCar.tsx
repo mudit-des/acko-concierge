@@ -25,6 +25,7 @@ import {
   type PayOption,
   type PayValue,
 } from "../data/booking";
+import { fullPath } from "../data/fullPayment";
 import { navigate } from "../router";
 
 const LAST = STEPS.length - 1;
@@ -351,7 +352,9 @@ export default function BuyCar({
                   navigate(
                     selectedOption.value === "us"
                       ? FINANCE_BANK_PATH
-                      : `${current.path}?choice=${selectedOption.value}`,
+                      : selectedOption.value === "full"
+                        ? fullPath("full")
+                        : `${current.path}?choice=${selectedOption.value}`,
                   )
                 }
               >

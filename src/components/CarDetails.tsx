@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Car, ChevronDown, ChevronUp } from "@acko/icons";
+import { ChevronDown, ChevronUp } from "@acko/icons";
 import { Typography } from "@acko/typography";
 import {
   BALANCE,
+  CAR,
   CAR_NUMBERS,
   CAR_PRICING,
   DELIVERY_DATE,
@@ -25,13 +26,11 @@ export function CarDetails() {
         className="flex min-h-64 w-full items-center justify-between gap-12 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-selection-default"
       >
         <span className="flex min-w-0 items-center gap-12">
-          <span
-            className="grid size-40 shrink-0 place-items-center rounded-full text-brand-primary500 [&_svg]:size-24"
-            style={{ backgroundColor: "var(--brandPrimary100)" }}
-            aria-hidden="true"
-          >
-            <Car />
-          </span>
+          <img
+            src={CAR.image}
+            alt=""
+            className="size-40 shrink-0 rounded-full bg-surface-page-secondary object-contain p-2"
+          />
           <span className="flex min-w-0 flex-col">
             <Typography textStyle="label-md-semibold">Car details</Typography>
             <Typography textStyle="helper-sm-regular" color="secondary">
