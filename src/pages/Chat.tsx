@@ -281,13 +281,6 @@ export default function Chat({
                     }
               }
             >
-              {ACTIVE_BOOKING.cta && (
-                <span
-                  className="pointer-events-none absolute inset-y-12 left-0 w-3 rounded-r-full"
-                  style={{ backgroundColor: "var(--brandPrimary600)" }}
-                  aria-hidden="true"
-                />
-              )}
               <img
                 src={asset("/illustrations/car-creta.webp")}
                 alt=""
