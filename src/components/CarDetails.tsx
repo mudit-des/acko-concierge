@@ -39,8 +39,7 @@ export function CarDetails() {
           </span>
         </span>
         <span
-          className="grid size-32 shrink-0 place-items-center rounded-full text-text-secondary [&_svg]:size-20"
-          style={{ backgroundColor: "var(--surfacePageSecondary)" }}
+          className="shrink-0 text-text-secondary [&_svg]:size-20"
           aria-hidden="true"
         >
           {open ? <ChevronUp /> : <ChevronDown />}
