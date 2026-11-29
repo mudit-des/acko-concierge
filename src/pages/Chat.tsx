@@ -1,17 +1,8 @@
 import { useMemo, useCallback, useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  CarAccident,
-  CarService,
-  Coverage,
-  Menu02,
-  PolicyDocument,
-  PriceTag,
-} from "@acko/icons";
 import { Typography } from "@acko/typography";
 import { asset } from "../asset";
 import { Bubble, TypingBubble } from "../components/Bubble";
-import { Icon, type IconType } from "../components/Icon";
+import { Icon } from "../components/Icon";
 import { OttoHeader } from "../components/OttoHeader";
 import { MenuSheet } from "../components/MenuSheet";
 import { Composer } from "../components/Composer";
@@ -19,7 +10,6 @@ import { ServiceGrid } from "../components/ServiceGrid";
 import {
   ASK_TEXT,
   INTENTS,
-  QUICK_ACTIONS,
   SERVICES,
   VIEW_ALL_ACTION,
   matchIntent,
@@ -27,7 +17,6 @@ import {
   type IntentId,
 } from "../data/chat";
 import {
-  GRID_ITEMS,
   arrangeGrid,
   getStage,
   greetingFor,
@@ -77,7 +66,7 @@ const reduceMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clearChips = (m: Msg[]) =>
   m.map((x) => (x.chips ? { ...x, chips: undefined } : x));
-/** Pills take the sage brand: soft sage by default, red for an emergency, solid sage for the one that leads to everything. */
+/** Pills are now only the suggested replies under Otto's answers: soft sage, red for an emergency. Services are the grid. */
 const sageStyle = {
   backgroundColor: "var(--brandPrimary100)",
   borderColor: "var(--brandPrimary200)",
@@ -114,18 +103,9 @@ const BENTO = [
     image: asset("/illustrations/tile-insure.webp"),
   },
 ];
-const PILL_ICON: Partial<Record<IntentId, IconType>> = {
-  emergency: Alert,
-  cars: PriceTag,
-  service: CarService,
-  claim: CarAccident,
-  insurance: Coverage,
-  glovebox: PolicyDocument,
-  allservices: Menu02,
-};
-/** The 3D icon for a pill, where one exists; otherwise the plain icon is used. */
-const pillImage = (intent: IntentId) =>
-  GRID_ITEMS.find((g) => g.intent === intent)?.image;
+/** Suggested replies under Otto's answers. */
+const pill =
+  "relative inline-flex min-h-32 items-center gap-6 rounded-full border text-left transition-transform active:scale-[0.97]";
 const pillStyle = (a: { urgent?: boolean; intent?: string }) =>
   a.urgent ? urgentStyle : sageStyle;
 
@@ -245,49 +225,6 @@ export default function Chat({
     say(chip.label, chip.intent ?? "fallback");
   };
 
-  const pill =
-    "relative inline-flex min-h-32 items-center gap-6 rounded-full border text-left transition-transform active:scale-[0.97]";
-
-  const renderPills = (
-    actions: {
-      label: string;
-      intent: IntentId;
-      urgent?: boolean;
-      image?: string;
-    }[],
-  ) => (
-    <div className="flex flex-wrap gap-8">
-      {actions.map((a) => (
-        <button
-          key={a.label}
-          type="button"
-          onClick={() => say(ASK_TEXT[a.intent], a.intent)}
-          className={`${pill} pr-14 ${(a.image ?? pillImage(a.intent)) ? "pl-6" : "pl-12"}`}
-          style={pillStyle(a)}
-        >
-          {(a.image ?? pillImage(a.intent)) ? (
-            <img
-              src={a.image ?? pillImage(a.intent)}
-              alt=""
-              className="pointer-events-none size-24 shrink-0 object-contain"
-            />
-          ) : (
-            PILL_ICON[a.intent] && (
-              <Icon icon={PILL_ICON[a.intent]!} size={16} />
-            )
-          )}
-          <Typography
-            textStyle="label-md-medium"
-            as="span"
-            style={{ color: "inherit" }}
-          >
-            {a.label}
-          </Typography>
-        </button>
-      ))}
-    </div>
-  );
-
   const renderBody = (m: Msg) => {
     if (m.kind === "grid") {
       return (
@@ -306,9 +243,6 @@ export default function Chat({
     if (m.kind === "quick")
       return (
         <div className="flex flex-col gap-8 pt-8">
-          {renderPills(
-            browse ? QUICK_ACTIONS : [...QUICK_ACTIONS, VIEW_ALL_ACTION],
-          )}
           <section
             aria-labelledby="ongoing-title"
             className="flex flex-col gap-16 pt-8"
@@ -363,6 +297,44 @@ export default function Chat({
                 ›
               </Typography>
             </button>
+          </section>
+          <section
+            aria-labelledby="start-title"
+            className="flex flex-col gap-16 pt-8"
+          >
+            <div className="flex items-center gap-12" id="start-title">
+              <span
+                className="h-px flex-1 bg-border-default-soft"
+                aria-hidden="true"
+              />
+              <Typography
+                textStyle="label-md-semibold"
+                color="secondary"
+                as="h2"
+              >
+                Start something new
+              </Typography>
+              <span
+                className="h-px flex-1 bg-border-default-soft"
+                aria-hidden="true"
+              />
+            </div>
+            <ServiceGrid
+              items={[
+                ...arrangeGrid(stage).slice(0, 5),
+                {
+                  id: "all",
+                  label: "All services",
+                  intent: "allservices",
+                  image: VIEW_ALL_ACTION.image!,
+                },
+              ]}
+              onPick={(i) =>
+                i.id === "all"
+                  ? setMenuOpen(true)
+                  : say(ASK_TEXT[i.intent], i.intent)
+              }
+            />
           </section>
           {browse && (
             <section
