@@ -73,6 +73,20 @@ export default function Documents() {
             busy: !ready,
             stage: 0,
             allDone: false,
+            attention:
+              ready || adding
+                ? undefined
+                : {
+                    tier: "action",
+                    cta: "Upload",
+                    onAct: () =>
+                      document
+                        .querySelector('[aria-label="Your documents"]')
+                        ?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        }),
+                  },
           }}
           onBack={() =>
             window.history.length > 1

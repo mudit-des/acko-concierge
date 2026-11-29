@@ -53,10 +53,17 @@ export function Shell({
   status,
   children,
   action,
+  attention,
 }: {
   status: string;
   children: React.ReactNode;
   action?: React.ReactNode;
+  /** The customer's turn: a calm next step, or a problem. See ChatHeader. */
+  attention?: {
+    tier: "action" | "problem";
+    cta: string;
+    onAct: () => void;
+  };
 }) {
   return (
     <div className="min-h-svh bg-surface-page-secondary">
@@ -72,6 +79,7 @@ export function Shell({
             busy: true,
             stage: FINANCE.stage,
             allDone: false,
+            attention,
           }}
           onBack={() =>
             window.history.length > 1
@@ -119,7 +127,17 @@ export function BankLogo({ id, size = 40 }: { id: BankId; size?: 32 | 40 }) {
 /** Screen 1: who's ready to finance the car. */
 export function FinanceBank() {
   return (
-    <Shell status="Choosing your lender">
+    <Shell
+      status="Choosing your lender"
+      attention={{
+        tier: "action",
+        cta: "Choose",
+        onAct: () =>
+          document
+            .querySelector('[aria-label="Lenders"]')
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      }}
+    >
       <div className="flex flex-col gap-4 px-16 pt-16">
         <Bubble from="customer" animate>
           {FINANCE.gate!.options[0].said}
@@ -199,6 +217,11 @@ export function FinanceApply({ search }: { search: string }) {
   return (
     <Shell
       status="Starting your loan"
+      attention={{
+        tier: "action",
+        cta: "Start",
+        onAct: () => setAsking(true),
+      }}
       action={
         <Button size="md" fullWidth onClick={() => setAsking(true)}>
           Start my loan application

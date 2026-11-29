@@ -74,6 +74,11 @@ export default function LoanApplication({
   const go = (id: LoanStepId) => navigate(loanPath(id, bank.id));
   const [, force] = useState(0);
   const [agreed, setAgreed] = useState(false);
+  // ?issue=1 on the documents step shows the "something is wrong" state: Form 16 is missing until it is added.
+  const [form16, setForm16] = useState(
+    new URLSearchParams(search).get("issue") !== "1",
+  );
+  const missing = step === "documents" && !form16;
   const rate = parseFloat(bank.rate);
   const monthly = emi(LOAN_AMOUNT, rate, tenure);
   const totalPay = monthly * tenure;
@@ -86,7 +91,7 @@ export default function LoanApplication({
   const status = {
     details: "Your details",
     amount: "Choosing your loan",
-    documents: "Checking documents",
+    documents: missing ? "Add a document for your loan" : "Checking documents",
     review: "Ready to submit",
     submitted: "Sent to " + bank.short,
   }[step];
@@ -104,14 +109,33 @@ export default function LoanApplication({
     } as const
   )[step];
 
+  const attention =
+    step === "submitted"
+      ? undefined
+      : missing
+        ? {
+            tier: "problem" as const,
+            cta: "Act now",
+            onAct: () =>
+              document
+                .querySelector('[aria-label="Loan documents"]')
+                ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+          }
+        : {
+            tier: "action" as const,
+            cta: "Continue",
+            onAct: action[1],
+          };
+
   return (
     <Shell
       status={status}
+      attention={attention}
       action={
         <Button
           size="md"
           fullWidth
-          disabled={step === "review" && !agreed}
+          disabled={(step === "review" && !agreed) || missing}
           onClick={action[1]}
         >
           {action[0]}
@@ -270,12 +294,13 @@ export default function LoanApplication({
         <>
           <div className="flex flex-col gap-4 px-16 pt-8">
             <Bubble from="concierge" animate>
-              I've pulled these together from your KYC and what you've shared
-              already. Nothing is missing.
+              {missing
+                ? "One thing is missing: your Form 16 for the last 2 years. Add it and I'll send everything on."
+                : "I've pulled these together from your KYC and what you've shared already. Nothing is missing."}
             </Bubble>
           </div>
           <div className="px-16 pt-16">
-            <ul className={`${card} py-4`}>
+            <ul className={`${card} py-4`} aria-label="Loan documents">
               {LOAN_DOCS_ON_FILE.map((d, i) => (
                 <li
                   key={d.title}
@@ -296,16 +321,33 @@ export default function LoanApplication({
                       textStyle="helper-sm-regular"
                       color="secondary"
                       truncate
+                      style={
+                        !form16 && d.title.startsWith("Form 16")
+                          ? { color: "var(--textStatusError)" }
+                          : undefined
+                      }
                     >
-                      {d.file}
+                      {!form16 && d.title.startsWith("Form 16")
+                        ? "Missing"
+                        : d.file}
                     </Typography>
                   </span>
-                  <span
-                    className="grid size-24 shrink-0 place-items-center rounded-full bg-brand-selection-default text-text-static-light"
-                    aria-label="Added"
-                  >
-                    <Icon icon={Tick} size={16} />
-                  </span>
+                  {!form16 && d.title.startsWith("Form 16") ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setForm16(true)}
+                    >
+                      Add
+                    </Button>
+                  ) : (
+                    <span
+                      className="grid size-24 shrink-0 place-items-center rounded-full bg-brand-selection-default text-text-static-light"
+                      aria-label="Added"
+                    >
+                      <Icon icon={Tick} size={16} />
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

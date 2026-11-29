@@ -1,4 +1,5 @@
 import { useMemo, useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight } from "@acko/icons";
 import { Typography } from "@acko/typography";
 import { asset } from "../asset";
 import { Bubble, TypingBubble } from "../components/Bubble";
@@ -267,8 +268,26 @@ export default function Chat({
             <button
               type="button"
               onClick={() => navigate(ACTIVE_BOOKING.path)}
-              className="flex min-h-96 items-center gap-12 overflow-hidden rounded-2xl border border-border-default-soft bg-surface-card-default p-8 pr-16 text-left active:scale-[0.98]"
+              className="relative flex min-h-96 items-center gap-12 overflow-hidden rounded-2xl border p-8 pr-16 text-left active:scale-[0.98]"
+              style={
+                ACTIVE_BOOKING.cta
+                  ? {
+                      backgroundColor: "var(--brandPrimary50)",
+                      borderColor: "var(--brandPrimary200)",
+                    }
+                  : {
+                      backgroundColor: "var(--surfaceCardDefault)",
+                      borderColor: "var(--borderDefaultSoft)",
+                    }
+              }
             >
+              {ACTIVE_BOOKING.cta && (
+                <span
+                  className="pointer-events-none absolute inset-y-12 left-0 w-3 rounded-r-full"
+                  style={{ backgroundColor: "var(--brandPrimary600)" }}
+                  aria-hidden="true"
+                />
+              )}
               <img
                 src={asset("/illustrations/car-creta.webp")}
                 alt=""
@@ -287,15 +306,31 @@ export default function Chat({
                 >
                   {ACTIVE_BOOKING.status}
                 </Typography>
+                {ACTIVE_BOOKING.cta && (
+                  <span className="mt-4 flex items-center gap-4 text-text-brand">
+                    <Typography
+                      textStyle="label-md-semibold"
+                      color="brand"
+                      as="span"
+                    >
+                      {ACTIVE_BOOKING.cta}
+                    </Typography>
+                    <span className="[&_svg]:size-16" aria-hidden="true">
+                      <ArrowRight />
+                    </span>
+                  </span>
+                )}
               </span>
-              <Typography
-                textStyle="body-lg-regular"
-                color="secondary"
-                as="span"
-                aria-hidden="true"
-              >
-                ›
-              </Typography>
+              {!ACTIVE_BOOKING.cta && (
+                <Typography
+                  textStyle="body-lg-regular"
+                  color="secondary"
+                  as="span"
+                  aria-hidden="true"
+                >
+                  ›
+                </Typography>
+              )}
             </button>
           </section>
           <section

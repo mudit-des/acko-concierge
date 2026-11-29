@@ -14,6 +14,8 @@ export const ACTIVE_BOOKING = {
   stage: 0,
   /** Where the tracker for it lives. */
   path: START_PATH,
+  /** The customer's turn: a short verb for the next step. Leave out when nothing is needed. */
+  cta: "Start KYC" as string | undefined,
 };
 
 export const PLATE = "KA01 AB 1234";

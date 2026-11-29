@@ -69,6 +69,12 @@ const EXTRA: Row[] = [
     summary: "Step 3 of 4, everything already added.",
   },
   {
+    path: "/buy-car/finance/loan/documents?bank=hdfc&issue=1",
+    title: "Loan application: a document is missing",
+    summary:
+      "The red Act now state: Form 16 is missing and Continue stays off until it is added.",
+  },
+  {
     path: "/buy-car/finance/loan/review?bank=hdfc",
     title: "Loan application: review",
     summary: "Step 4 of 4, a summary and the consent tick before submitting.",
