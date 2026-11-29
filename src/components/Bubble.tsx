@@ -35,7 +35,7 @@ export function Bubble({
       className={`${enter} w-full self-stretch rounded-3xl px-16 py-12`}
       style={{ backgroundColor: SAGE }}
     >
-      <Typography textStyle="body-lg-regular">{children}</Typography>
+      <Typography textStyle="body-md-regular">{children}</Typography>
     </div>
   );
 }

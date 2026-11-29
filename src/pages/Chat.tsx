@@ -296,7 +296,7 @@ export default function Chat({
                 className="h-80 w-120 shrink-0 rounded-xl bg-surface-page-secondary object-cover"
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <Typography textStyle="label-md-medium" as="span">
+                <Typography textStyle="label-md-semibold" as="span">
                   {CAR.name}
                 </Typography>
                 <Typography

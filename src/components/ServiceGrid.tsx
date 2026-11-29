@@ -53,7 +53,7 @@ export function ServiceGrid({
               />
             </span>
             <Typography
-              textStyle="label-md-medium"
+              textStyle="label-md-semibold"
               as="span"
               align="center"
               className="px-2 leading-[18px] tracking-[-0.005em]"
