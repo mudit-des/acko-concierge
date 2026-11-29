@@ -2,7 +2,7 @@ import { Typography } from "@acko/typography";
 import type { GridItem } from "../data/context";
 
 /*
- * Every service as a 3D icon on a pale sage circle, with its label underneath. No cards or borders.
+ * Every service as a small card: the 3D icon above its label, on a white card with a soft border.
  * Emergency is a soft pink circle with a red label. Used on the home screen and in the menu sheet,
  * so the two always look the same. Tap feedback is a gentle scale; hover only on devices with a mouse;
  * reduced motion turns the movement off.
@@ -18,7 +18,7 @@ export function ServiceGrid({
   onPick: (item: GridItem) => void;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-x-8 gap-y-20">
+    <div className="grid grid-cols-3 gap-8">
       {items.map((i) => {
         const urgent = i.id === "emergency";
         const selected = picked === i.id;
@@ -28,24 +28,19 @@ export function ServiceGrid({
             type="button"
             aria-pressed={picked === undefined ? undefined : selected}
             onClick={() => onPick(i)}
-            className="group flex min-h-[44px] flex-col items-center gap-10 rounded-3xl text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-selection-default"
+            className="group flex min-h-[44px] flex-col items-center gap-8 rounded-2xl border px-8 pt-16 pb-12 text-center outline-none transition-[transform,background-color,border-color] duration-200 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-selection-default motion-reduce:transition-none motion-reduce:active:scale-100"
+            style={{
+              backgroundColor: urgent
+                ? "color-mix(in srgb, var(--textStatusError) 8%, white)"
+                : "var(--surfaceCardDefault)",
+              borderColor: urgent
+                ? "var(--borderStatusError)"
+                : selected
+                  ? "var(--brandPrimary600)"
+                  : "var(--borderDefaultSoft)",
+            }}
           >
-            <span
-              className={`grid size-[84px] place-items-center rounded-full transition-[transform,background-color,box-shadow] duration-200 ease-out group-active:scale-[0.96] motion-reduce:transition-none motion-reduce:group-active:scale-100 ${
-                urgent
-                  ? "[@media(hover:hover)]:group-hover:bg-[color-mix(in_srgb,var(--textStatusError)_16%,white)]"
-                  : "[@media(hover:hover)]:group-hover:bg-[var(--brandPrimary150)]"
-              }`}
-              style={{
-                backgroundColor: urgent
-                  ? `color-mix(in srgb, var(--textStatusError) ${selected ? 18 : 10}%, white)`
-                  : "var(--brandPrimary100)",
-                boxShadow:
-                  selected && !urgent
-                    ? "0 0 0 3px var(--surfacePagePrimary), 0 0 0 5px var(--brandPrimary600)"
-                    : "none",
-              }}
-            >
+            <span className="grid size-[60px] place-items-center">
               <img
                 src={i.image}
                 alt=""
