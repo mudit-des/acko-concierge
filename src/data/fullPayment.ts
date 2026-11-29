@@ -3,6 +3,7 @@ import {
   BOOKING_AMOUNT,
   CAR_PRICE,
   FINANCE_BANK_PATH,
+  INSURANCE_BASE,
 } from "./booking";
 
 /*
@@ -26,7 +27,8 @@ export const isFullStep = (v: string): v is FullStep =>
   (FULL_STEPS as readonly string[]).includes(v);
 
 export const DEALER = "Advaith Hyundai";
-export const INSURANCE_PREMIUM = 37000;
+/** An estimate from the base cover: the final amount depends on the tenure and add-ons the customer picks. */
+export const INSURANCE_PREMIUM = INSURANCE_BASE;
 /** What goes to the dealer: the balance after the booking amount, less the insurance, which is paid on its own. */
 export const CAR_AMOUNT = BALANCE - INSURANCE_PREMIUM;
 export const INSURED_VALUE = 954900;

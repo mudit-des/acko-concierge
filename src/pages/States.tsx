@@ -108,6 +108,42 @@ const EXTRA: Row[] = [
       "The ACKO Drive Shield quote and cover, the last step before delivery.",
   },
   {
+    path: "/buy-car/insurance/addons",
+    title: "Insurance: optional add-ons",
+    summary: "Eight optional covers with Add, and the total premium updating.",
+  },
+  {
+    path: "/buy-car/insurance/tenure",
+    title: "Insurance: choose your tenure",
+    summary: "Extended 3-year cover against standard 1-year, with the saving.",
+  },
+  {
+    path: "/buy-car/insurance/pay",
+    title: "Insurance: checkout (demo)",
+    summary: "A demo checkout with payment method tabs. No payment is taken.",
+  },
+  {
+    path: "/buy-car/insurance/covered",
+    title: "Insurance: you're covered",
+    summary: "The active policy: insured value, cover list, policy number.",
+  },
+  {
+    path: "/buy-car/insurance/rto",
+    title: "Insurance: file at the RTO",
+    summary:
+      "Registration paperwork submitted, with engine and chassis numbers.",
+  },
+  {
+    path: "/buy-car/insurance/schedule",
+    title: "Insurance: pick a handover slot",
+    summary: "Number plate, dealer, a day and a time window.",
+  },
+  {
+    path: "/buy-car/insurance/scheduled",
+    title: "Insurance: slot locked",
+    summary: "Confirmation of the chosen day, window and place.",
+  },
+  {
     path: "/buy-car/finance?choice=full",
     title: "Choose how to pay: pay in full",
     summary: "The finance page with the pay-in-full reply shown.",

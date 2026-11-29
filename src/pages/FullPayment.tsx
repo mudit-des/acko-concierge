@@ -3,7 +3,7 @@ import { CustomerService, Money, Tick } from "@acko/icons";
 import { Typography } from "@acko/typography";
 import { Bubble } from "../components/Bubble";
 import { Icon } from "../components/Icon";
-import { STEPS, inr } from "../data/booking";
+import { inr } from "../data/booking";
 import {
   CAR_AMOUNT,
   COVER,
@@ -14,6 +14,7 @@ import {
   fullPath,
   type FullStep,
 } from "../data/fullPayment";
+import { insPath } from "../data/insurance";
 import { navigate } from "../router";
 import { Shell } from "./Finance";
 
@@ -21,8 +22,6 @@ import { Shell } from "./Finance";
  * Pay in full, one URL per step: what you're paying, waiting for the dealer, payment confirmed, then the
  * insurance quote. Prototype only: see data/fullPayment.ts.
  */
-
-const AFTER_PAY = STEPS[STEPS.findIndex((s) => s.id === "finance") + 1];
 
 const card =
   "flex flex-col rounded-3xl border border-border-default-soft bg-surface-card-default p-16";
@@ -61,7 +60,7 @@ export default function FullPayment({ step }: { step: FullStep }) {
       // Demo: stands in for the dealer confirming receipt.
       verifying: ["Once dealer confirms", () => go("confirmed")],
       confirmed: ["When your car's nearly ready", () => go("insurance")],
-      insurance: ["Continue", () => navigate(`${AFTER_PAY.path}?choice=full`)],
+      insurance: ["Continue", () => navigate(insPath("addons"))],
     } as const
   )[step];
 

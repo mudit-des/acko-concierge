@@ -29,6 +29,8 @@ export function emi(principal: number, ratePct: number, months: number) {
   return Math.round((principal * r * f) / (f - 1));
 }
 
+/** One year of ACKO Drive Shield, before add-ons. The insurance steps start from this; a longer tenure and add-ons change it. */
+export const INSURANCE_BASE = 28000;
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** After the documents are verified: Otto says the dealer search has started, in a line or two. */
@@ -241,7 +243,7 @@ export const STEPS: BookingStep[] = [
           pitch:
             "No loan, no EMI. You pay the dealer directly, and insurance is paid on its own.",
           stats: [
-            { value: inr(BALANCE - 37000), label: "to the dealer" },
+            { value: inr(BALANCE - INSURANCE_BASE), label: "to the dealer" },
             { value: "No bank wait", label: "fastest to delivery" },
           ],
           confirm: "Pay in full",

@@ -3,6 +3,8 @@ import BuyCar from "./pages/BuyCar";
 import Documents from "./pages/Documents";
 import { FinanceApply, FinanceBank } from "./pages/Finance";
 import FullPayment from "./pages/FullPayment";
+import Insurance from "./pages/Insurance";
+import { INS_BASE, isInsStep } from "./data/insurance";
 import LoanApplication from "./pages/LoanApplication";
 import { FULL_BASE, isFullStep } from "./data/fullPayment";
 import { LOAN_BASE, isLoanStep } from "./data/loan";
@@ -44,6 +46,10 @@ export default function App() {
     ? path.slice(FULL_BASE.length + 1)
     : "";
 
+  const insStep = path.startsWith(`${INS_BASE}/`)
+    ? path.slice(INS_BASE.length + 1)
+    : "";
+
   const redirect =
     path === "/" || path === "/welcome"
       ? "/story"
@@ -70,6 +76,7 @@ export default function App() {
     path === FINANCE_APPLY_PATH ||
     isLoanStep(loanStep) ||
     isFullStep(fullStep) ||
+    isInsStep(insStep) ||
     stepIndex >= 0;
 
   useEffect(() => {
@@ -81,6 +88,7 @@ export default function App() {
   if (stepIndex >= 0)
     return <BuyCar key={path} step={stepIndex} search={search} />;
   if (path === DOCUMENTS_PATH) return <Documents />;
+  if (isInsStep(insStep)) return <Insurance key={path} step={insStep} />;
   if (isFullStep(fullStep)) return <FullPayment key={path} step={fullStep} />;
   if (isLoanStep(loanStep))
     return <LoanApplication key={path} step={loanStep} search={search} />;
