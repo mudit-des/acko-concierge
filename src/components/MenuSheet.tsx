@@ -1,12 +1,11 @@
 import { useEffect } from "react";
-import { Typography } from "@acko/typography";
 import type { IntentId } from "../data/chat";
 import { GRID_ITEMS } from "../data/context";
 import { ServiceGrid } from "./ServiceGrid";
 
 /*
  * The menu: a sheet that slides up over the chat from the menu button. It shows the same circular icon grid
- * as the home screen (one component, so they never drift apart), then a link to the full list.
+ * as the home screen (one component, so they never drift apart).
  * Tapping an item closes the sheet and sends that message into the chat.
  */
 
@@ -57,23 +56,6 @@ export function MenuSheet({
         <div className="min-h-0 flex-1 overflow-y-auto pt-8 pb-8">
           <ServiceGrid items={GRID_ITEMS} onPick={(i) => ask(i.intent)} />
         </div>
-        <button
-          type="button"
-          onClick={() => ask("allservices")}
-          className="mt-4 flex min-h-48 w-full items-center justify-center gap-4 rounded-full active:opacity-70"
-        >
-          <Typography textStyle="label-md-semibold" as="span">
-            View all services
-          </Typography>
-          <Typography
-            textStyle="body-lg-regular"
-            color="secondary"
-            as="span"
-            aria-hidden="true"
-          >
-            ›
-          </Typography>
-        </button>
       </div>
     </div>
   );

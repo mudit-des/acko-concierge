@@ -294,6 +294,16 @@ export default function Chat({
 
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // A short note for things the demo doesn't cover yet.
+  const [toast, setToast] = useState(false);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const showToast = () => {
+    setToast(true);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(false), 2600);
+  };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
   // ?ask=<intent> starts that conversation once.
   const started = useRef("");
   useEffect(() => {
@@ -409,16 +419,8 @@ export default function Chat({
                   </Typography>
                 )}
               </button>
-              <TrackedCar
-                car={CLAIM_CAR}
-                badge={Claim}
-                onOpen={() => say(ASK_TEXT.claim, "claim")}
-              />
-              <TrackedCar
-                car={SERVICE_CAR}
-                badge={Tools}
-                onOpen={() => say(ASK_TEXT.service, "service")}
-              />
+              <TrackedCar car={CLAIM_CAR} badge={Claim} onOpen={showToast} />
+              <TrackedCar car={SERVICE_CAR} badge={Tools} onOpen={showToast} />
             </div>
           </section>
           <section
@@ -630,6 +632,22 @@ export default function Chat({
           onSend={(text) => say(text, matchIntent(text))}
           onMenu={() => setMenuOpen(true)}
         />
+        {toast && (
+          <div
+            role="status"
+            className="reveal-up pointer-events-none absolute inset-x-16 bottom-[92px] z-20 flex justify-center"
+          >
+            <span className="rounded-full bg-text-primary px-16 py-10 shadow-m">
+              <Typography
+                textStyle="body-md-medium"
+                as="span"
+                style={{ color: "var(--surfacePagePrimary)" }}
+              >
+                Work in progress, not covered in this demo
+              </Typography>
+            </span>
+          </div>
+        )}
         <MenuSheet
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
