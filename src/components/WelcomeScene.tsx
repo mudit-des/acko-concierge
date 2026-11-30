@@ -92,10 +92,14 @@ export function WelcomeArt({ gathered }: { gathered: boolean }) {
               }}
             />
             <i
+              data-otto-disc
               className="onb-ring absolute inset-[17%] rounded-full bg-brand-surface-subtle"
               style={{ animationDelay: ".8s" }}
             />
-            <span className="relative grid size-[46%] place-items-center rounded-full border border-border-default-soft bg-surface-card-default shadow-m">
+            <span
+              data-otto-core
+              className="relative grid size-[46%] place-items-center rounded-full border border-border-default-soft bg-surface-card-default shadow-m"
+            >
               <Mascot mood="happy" size={88} className="mt-4" />
             </span>
             <span className="sr-only">{CONCIERGE_NAME}</span>
@@ -107,17 +111,27 @@ export function WelcomeArt({ gathered }: { gathered: boolean }) {
 }
 
 /** The words: the title swaps in place from the problem to the answer, then a line of support. */
-export function WelcomeText({ gathered }: { gathered: boolean }) {
+export function WelcomeText({
+  gathered,
+  center = false,
+}: {
+  gathered: boolean;
+  /** Centre the words. The onboarding does; the old story keeps them left-aligned. */
+  center?: boolean;
+}) {
   const title = {
     fontSize: 32,
     lineHeight: 1.1,
     letterSpacing: "-0.02em",
   } as const;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[max(48px,env(safe-area-inset-bottom))] flex flex-col gap-8 px-20 opacity-70">
+    <div
+      className={`pointer-events-none absolute inset-x-0 bottom-[max(48px,env(safe-area-inset-bottom))] flex flex-col gap-8 px-20 opacity-70 ${center ? "text-center" : ""}`}
+    >
       <div className="grid">
         <Typography
           textStyle="heading-xl"
+          align={center ? "center" : undefined}
           as="h1"
           className="col-start-1 row-start-1 self-end text-balance"
           style={{
@@ -131,6 +145,7 @@ export function WelcomeText({ gathered }: { gathered: boolean }) {
         </Typography>
         <Typography
           textStyle="heading-xl"
+          align={center ? "center" : undefined}
           as="h1"
           className="col-start-1 row-start-1 self-end text-balance"
           aria-hidden={!gathered}
@@ -146,6 +161,7 @@ export function WelcomeText({ gathered }: { gathered: boolean }) {
       </div>
       <Typography
         textStyle="body-lg-regular"
+        align={center ? "center" : undefined}
         color="secondary"
         style={{
           opacity: gathered ? 1 : 0,

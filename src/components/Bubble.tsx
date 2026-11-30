@@ -13,10 +13,13 @@ export function Bubble({
   from,
   children,
   animate = false,
+  fit = false,
 }: {
   from: "customer" | "concierge";
   children: ReactNode;
   animate?: boolean;
+  /** Wrap around the text instead of running the full width. */
+  fit?: boolean;
 }) {
   const enter = animate ? "reveal-up" : "";
   if (from === "customer") {
@@ -32,7 +35,7 @@ export function Bubble({
   }
   return (
     <div
-      className={`${enter} w-full self-stretch rounded-3xl px-16 py-12`}
+      className={`${enter} rounded-3xl px-16 py-12 ${fit ? "w-fit max-w-full self-start" : "w-full self-stretch"}`}
       style={{ backgroundColor: SAGE }}
     >
       <Typography textStyle="body-md-regular">{children}</Typography>

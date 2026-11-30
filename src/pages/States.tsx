@@ -229,6 +229,14 @@ export default function States() {
         <Section title="Other">
           <Item
             row={{
+              path: "/onboarding",
+              title: "Onboarding",
+              summary:
+                "Brand beat, the pills gather into Otto, Hi I'm Otto, what he does, then four story cards. The new storyboard.",
+            }}
+          />
+          <Item
+            row={{
               path: "/story",
               title: "Story",
               summary:
