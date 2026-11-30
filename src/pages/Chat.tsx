@@ -1,9 +1,9 @@
 import { useMemo, useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight } from "@acko/icons";
+import { ArrowRight, Claim, Tools } from "@acko/icons";
 import { Typography } from "@acko/typography";
 import { asset } from "../asset";
 import { Bubble, TypingBubble } from "../components/Bubble";
-import { Icon } from "../components/Icon";
+import { Icon, type IconType } from "../components/Icon";
 import { OttoHeader } from "../components/OttoHeader";
 import { MenuSheet } from "../components/MenuSheet";
 import { Composer } from "../components/Composer";
@@ -23,7 +23,7 @@ import {
   greetingFor,
   type CustomerStage,
 } from "../data/context";
-import { ACTIVE_BOOKING } from "../data/home";
+import { ACTIVE_BOOKING, CLAIM_CAR, SERVICE_CAR } from "../data/home";
 import { CAR } from "../data/booking";
 import { navigate, useLocation } from "../router";
 
@@ -52,6 +52,89 @@ const INTRO: Omit<Msg, "id">[] = [
   },
   { from: "bot", kind: "quick" },
 ];
+/** One of the customer's other cars with something in progress: a photo, a status line and where it has got to. */
+function TrackedCar({
+  car,
+  badge,
+  onOpen,
+}: {
+  car: {
+    name: string;
+    image: string;
+    status: string;
+    steps: string[];
+    step: number;
+  };
+  badge: IconType;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="relative flex min-h-96 items-center gap-12 overflow-hidden rounded-2xl border border-border-default-soft bg-surface-card-default p-8 pr-16 text-left active:scale-[0.98]"
+    >
+      <span className="relative grid h-80 w-120 shrink-0 place-items-center rounded-xl bg-surface-page-secondary">
+        <img
+          src={asset(car.image)}
+          alt=""
+          width={120}
+          height={80}
+          className="size-full object-contain p-6"
+        />
+        <span
+          className="absolute top-4 left-4 grid size-24 place-items-center rounded-full border border-border-default-soft bg-surface-card-default text-brand-primary500"
+          aria-hidden="true"
+        >
+          <Icon icon={badge} size={16} />
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-4">
+        <span className="flex flex-col">
+          <Typography textStyle="label-md-semibold" as="span">
+            {car.name}
+          </Typography>
+          <Typography textStyle="body-md-regular" color="secondary" as="span">
+            {car.status}
+          </Typography>
+        </span>
+        <span
+          className="flex flex-col gap-2"
+          role="img"
+          aria-label={`${car.steps[car.step]}, step ${car.step + 1} of ${car.steps.length}`}
+        >
+          <span className="flex gap-4">
+            {car.steps.map((st, i) => (
+              <span
+                key={st}
+                className="h-4 flex-1 rounded-full"
+                style={{
+                  backgroundColor:
+                    i <= car.step
+                      ? "var(--brandPrimary600)"
+                      : "var(--borderDefaultSoft)",
+                }}
+              />
+            ))}
+          </span>
+          <span className="flex justify-between">
+            {car.steps.map((st, i) => (
+              <Typography
+                key={st}
+                textStyle="helper-sm-regular"
+                color={i === car.step ? undefined : "secondary"}
+                as="span"
+              >
+                {st}
+              </Typography>
+            ))}
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 /** What a first-time visitor sees: Otto's greeting (it varies with the customer's stage), then every action as a grid. */
 const introFor = (stage: CustomerStage | null): Omit<Msg, "id">[] => [
   ...greetingFor(stage).map((text) => ({
@@ -265,66 +348,78 @@ export default function Chat({
                 aria-hidden="true"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => navigate(ACTIVE_BOOKING.path)}
-              className="relative flex min-h-96 items-center gap-12 overflow-hidden rounded-2xl border p-8 pr-16 text-left active:scale-[0.98]"
-              style={
-                ACTIVE_BOOKING.cta
-                  ? {
-                      backgroundColor: "var(--brandPrimary50)",
-                      borderColor: "var(--brandPrimary200)",
-                    }
-                  : {
-                      backgroundColor: "var(--surfaceCardDefault)",
-                      borderColor: "var(--borderDefaultSoft)",
-                    }
-              }
-            >
-              <img
-                src={asset("/illustrations/car-creta.webp")}
-                alt=""
-                width={120}
-                height={80}
-                className="h-80 w-120 shrink-0 rounded-xl bg-surface-page-secondary object-cover"
-              />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <Typography textStyle="label-md-semibold" as="span">
-                  {CAR.name}
-                </Typography>
-                <Typography
-                  textStyle="body-md-regular"
-                  color="secondary"
-                  as="span"
-                >
-                  {ACTIVE_BOOKING.status}
-                </Typography>
-                {ACTIVE_BOOKING.cta && (
-                  <span className="mt-4 flex items-center gap-4 text-text-brand">
-                    <Typography
-                      textStyle="label-md-semibold"
-                      color="brand"
-                      as="span"
-                    >
-                      {ACTIVE_BOOKING.cta}
-                    </Typography>
-                    <span className="[&_svg]:size-16" aria-hidden="true">
-                      <ArrowRight />
+            <div className="flex flex-col gap-8">
+              <button
+                type="button"
+                onClick={() => navigate(ACTIVE_BOOKING.path)}
+                className="relative flex min-h-96 items-center gap-12 overflow-hidden rounded-2xl border p-8 pr-16 text-left active:scale-[0.98]"
+                style={
+                  ACTIVE_BOOKING.cta
+                    ? {
+                        backgroundColor: "var(--brandPrimary50)",
+                        borderColor: "var(--brandPrimary200)",
+                      }
+                    : {
+                        backgroundColor: "var(--surfaceCardDefault)",
+                        borderColor: "var(--borderDefaultSoft)",
+                      }
+                }
+              >
+                <img
+                  src={asset("/illustrations/car-creta.webp")}
+                  alt=""
+                  width={120}
+                  height={80}
+                  className="h-80 w-120 shrink-0 rounded-xl bg-surface-page-secondary object-cover"
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <Typography textStyle="label-md-semibold" as="span">
+                    {CAR.name}
+                  </Typography>
+                  <Typography
+                    textStyle="body-md-regular"
+                    color="secondary"
+                    as="span"
+                  >
+                    {ACTIVE_BOOKING.status}
+                  </Typography>
+                  {ACTIVE_BOOKING.cta && (
+                    <span className="mt-4 flex items-center gap-4 text-text-brand">
+                      <Typography
+                        textStyle="label-md-semibold"
+                        color="brand"
+                        as="span"
+                      >
+                        {ACTIVE_BOOKING.cta}
+                      </Typography>
+                      <span className="[&_svg]:size-16" aria-hidden="true">
+                        <ArrowRight />
+                      </span>
                     </span>
-                  </span>
+                  )}
+                </span>
+                {!ACTIVE_BOOKING.cta && (
+                  <Typography
+                    textStyle="body-lg-regular"
+                    color="secondary"
+                    as="span"
+                    aria-hidden="true"
+                  >
+                    ›
+                  </Typography>
                 )}
-              </span>
-              {!ACTIVE_BOOKING.cta && (
-                <Typography
-                  textStyle="body-lg-regular"
-                  color="secondary"
-                  as="span"
-                  aria-hidden="true"
-                >
-                  ›
-                </Typography>
-              )}
-            </button>
+              </button>
+              <TrackedCar
+                car={CLAIM_CAR}
+                badge={Claim}
+                onOpen={() => say(ASK_TEXT.claim, "claim")}
+              />
+              <TrackedCar
+                car={SERVICE_CAR}
+                badge={Tools}
+                onOpen={() => say(ASK_TEXT.service, "service")}
+              />
+            </div>
           </section>
           <section
             aria-labelledby="start-title"

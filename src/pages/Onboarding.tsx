@@ -267,9 +267,7 @@ export default function Onboarding() {
               </Typography>
               {CHAT.slice(0, shown).map((m) => (
                 <Bubble key={m.text} from="concierge" fit animate={!reduce}>
-                  <span style={{ fontSize: 17, lineHeight: 1.4 }}>
-                    {m.text}
-                  </span>
+                  {m.text}
                 </Bubble>
               ))}
               {typing && <TypingBubble />}
@@ -383,25 +381,16 @@ export default function Onboarding() {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
                   <Bubble from="concierge" fit>
-                    <Typography
-                      textStyle="body-md-regular"
-                      as="span"
-                      style={{ fontSize: 17, lineHeight: 1.4, fontWeight: 400 }}
-                    >
-                      {USE_CASES[story].topic}
-                    </Typography>
+                    {USE_CASES[story].topic}
                   </Bubble>
                   <Bubble from="concierge" fit>
-                    <Typography
-                      textStyle="body-md-regular"
-                      as="span"
+                    <span
                       role="heading"
                       aria-level={1}
                       className="text-balance"
-                      style={{ fontSize: 17, lineHeight: 1.4, fontWeight: 400 }}
                     >
                       {USE_CASES[story].heading}
-                    </Typography>
+                    </span>
                   </Bubble>
                 </div>
               </div>

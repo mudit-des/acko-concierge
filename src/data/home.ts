@@ -18,6 +18,27 @@ export const ACTIVE_BOOKING = {
   cta: "Start KYC" as string | undefined,
 };
 
+/**
+ * Another car of the customer's, at a service centre. Placeholder: a real one comes from the service booking.
+ * `step` is the stage in progress (an index into `steps`).
+ */
+export const SERVICE_CAR = {
+  name: "Maruti Swift",
+  image: "/illustrations/car-swift.webp",
+  status: "Being serviced · ready by 5 pm",
+  steps: ["Checked in", "Servicing", "Ready"],
+  step: 1,
+};
+
+/** Another car with an insurance claim open. Placeholder: the real status comes from the claims system. */
+export const CLAIM_CAR = {
+  name: "Tata Harrier",
+  image: "/illustrations/car-harrier.webp",
+  status: "Claim in progress · survey tomorrow",
+  steps: ["Raised", "Survey", "Approved", "Settled"],
+  step: 1,
+};
+
 export const PLATE = "KA01 AB 1234";
 
 export interface GloveItem {
