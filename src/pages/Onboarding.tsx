@@ -20,7 +20,8 @@ type Phase = "together" | "morph" | "hi" | "story";
 
 const BRAND_HOLD_MS = 1500;
 const BRAND_FADE_MS = 700;
-const GATHER_AT_MS = BRAND_HOLD_MS + 700;
+// The scattered scene is held for about two seconds before the pills gather.
+const GATHER_AT_MS = BRAND_HOLD_MS + BRAND_FADE_MS + 2000;
 // After the pills gather and settle, the scene moves on by itself.
 const TOGETHER_MS = GATHER_AT_MS + 4300;
 const STORY_MS = 6000;
@@ -49,6 +50,7 @@ export default function Onboarding() {
   const [story, setStory] = useState(0);
   const [gathered, setGathered] = useState(reduce);
   const gatheredRef = useRef(reduce);
+  const gatheredAt = useRef(0);
   gatheredRef.current = gathered;
   const [brand, setBrand] = useState(!reduce);
   const [brandFading, setBrandFading] = useState(false);
@@ -65,12 +67,13 @@ export default function Onboarding() {
       setPhase("hi");
       return;
     }
-    const rect = disc.getBoundingClientRect();
     // Still growing in (an early tap): skip the carry-over rather than fly from a half-size circle.
-    if (rect.width < (disc as HTMLElement).offsetWidth * 0.98) {
+    // Time since the gather decides this: the ring "breathes", so measuring its size is not reliable.
+    if (Date.now() - gatheredAt.current < 2700) {
       setPhase("hi");
       return;
     }
+    const rect = disc.getBoundingClientRect();
     fromRect.current = rect;
     setMorphGo(false);
     setFly(null);
@@ -111,7 +114,10 @@ export default function Onboarding() {
     const t = [
       window.setTimeout(() => setBrandFading(true), BRAND_HOLD_MS),
       window.setTimeout(() => setBrand(false), BRAND_HOLD_MS + BRAND_FADE_MS),
-      window.setTimeout(() => setGathered(true), GATHER_AT_MS),
+      window.setTimeout(() => {
+        gatheredAt.current = Date.now();
+        setGathered(true);
+      }, GATHER_AT_MS),
       window.setTimeout(() => goHi(), TOGETHER_MS),
     ];
     return () => t.forEach(window.clearTimeout);

@@ -21,10 +21,11 @@ type Phase = "together" | "morph" | "hi";
 
 const BRAND_HOLD_MS = 1500;
 const BRAND_FADE_MS = 700;
-const GATHER_AT_MS = BRAND_HOLD_MS + 700;
+// The scattered scene is held for about two seconds before the pills gather.
+const GATHER_AT_MS = BRAND_HOLD_MS + BRAND_FADE_MS + 2000;
 // After the pills gather and settle, the scene moves on by itself.
 const TOGETHER_MS = GATHER_AT_MS + 4300;
-const MORPH_MS = 750;
+const MORPH_MS = 900;
 const DEEP_SAGE = "#2c4a3d";
 
 /** "Let's start": on to the first-time home. */
@@ -38,12 +39,12 @@ const CHAT = [
 
 /** The four things Otto takes care of, as swipeable cards inside the chat. */
 const CARDS = [
-  { title: "Buying a car", image: "/illustrations/card-buying.webp" },
-  { title: "Servicing", image: "/illustrations/card-servicing.webp" },
-  { title: "Roadside help", image: "/illustrations/card-roadside.webp" },
+  { title: "Buying a car", image: "/illustrations/story-buying.webp" },
+  { title: "Servicing", image: "/illustrations/story-servicing.webp" },
+  { title: "Roadside help", image: "/illustrations/story-roadside.webp" },
   {
     title: "Selling or exchanging",
-    image: "/illustrations/card-sellexchange.webp",
+    image: "/illustrations/story-sellexchange.webp",
   },
 ].map((c, i) => ({
   ...c,
@@ -51,7 +52,7 @@ const CARDS = [
   alt: USE_CASES[i].imageAlt,
 }));
 
-/** A row of cards you swipe through, with a quiet "1 of 4" under it. On wide screens, arrows do the swiping. */
+/** A row of cards that moves on by itself, with dots and a quiet "1 of 4" under it. Swipe or use the arrows to take over. */
 function CardRow({ reduce }: { reduce: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
@@ -64,16 +65,51 @@ function CardRow({ reduce }: { reduce: boolean }) {
     if (el)
       setI(Math.min(CARDS.length - 1, Math.round(el.scrollLeft / step())));
   };
-  const go = (d: number) =>
+  // The row moves on by itself, loops back to the first card, and holds still while it is being touched or pointed at.
+  const paused = useRef(false);
+  const resume = useRef<number | undefined>(undefined);
+  const hold = () => {
+    paused.current = true;
+    window.clearTimeout(resume.current);
+  };
+  const release = () => {
+    window.clearTimeout(resume.current);
+    resume.current = window.setTimeout(() => {
+      paused.current = false;
+    }, 6000);
+  };
+  useEffect(() => {
+    if (reduce) return;
+    const id = window.setInterval(() => {
+      const el = track.current;
+      if (!el || paused.current) return;
+      if (Math.round(el.scrollLeft / step()) >= CARDS.length - 1)
+        el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: step(), behavior: "smooth" });
+    }, 4500);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(resume.current);
+    };
+  }, [reduce]);
+  const go = (d: number) => {
+    hold();
+    release();
     track.current?.scrollBy({
       left: d * step(),
       behavior: reduce ? "auto" : "smooth",
     });
+  };
   return (
     <div className="flex flex-col gap-8 pt-8">
       <div
         ref={track}
         onScroll={onScroll}
+        onPointerDown={hold}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onMouseEnter={hold}
+        onMouseLeave={release}
         role="group"
         aria-label="What Otto takes care of"
         className="-mx-16 flex snap-x snap-mandatory scroll-px-16 gap-12 overflow-x-auto px-16 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -85,7 +121,7 @@ function CardRow({ reduce }: { reduce: boolean }) {
             className="w-[78%] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-3xl border border-border-default-soft bg-surface-card-default"
           >
             <div
-              className="h-[168px]"
+              className="h-[280px]"
               style={{ backgroundColor: "var(--brandPrimary100)" }}
             >
               <img
@@ -93,6 +129,7 @@ function CardRow({ reduce }: { reduce: boolean }) {
                 alt={c.alt}
                 decoding="async"
                 className="size-full object-cover"
+                style={{ objectPosition: "50% 54%" }}
               />
             </div>
             <div className="flex flex-col gap-4 p-16">
@@ -123,7 +160,7 @@ function CardRow({ reduce }: { reduce: boolean }) {
         <Typography textStyle="helper-sm-regular" color="secondary">
           {`${i + 1} of ${CARDS.length}`}
         </Typography>
-        <span className="ml-auto hidden gap-8 [@media(hover:hover)]:flex">
+        <span className="ml-auto flex gap-8">
           <Button
             variant="secondary"
             size="xs"
@@ -157,6 +194,7 @@ export default function OnboardingNew() {
   const [phase, setPhase] = useState<Phase>("together");
   const [gathered, setGathered] = useState(reduce);
   const gatheredRef = useRef(reduce);
+  const gatheredAt = useRef(0);
   gatheredRef.current = gathered;
   const [brand, setBrand] = useState(!reduce);
   const [brandFading, setBrandFading] = useState(false);
@@ -173,12 +211,13 @@ export default function OnboardingNew() {
       setPhase("hi");
       return;
     }
-    const rect = disc.getBoundingClientRect();
     // Still growing in (an early tap): skip the carry-over rather than fly from a half-size circle.
-    if (rect.width < (disc as HTMLElement).offsetWidth * 0.98) {
+    // Time since the gather decides this: the ring "breathes", so measuring its size is not reliable.
+    if (Date.now() - gatheredAt.current < 2700) {
       setPhase("hi");
       return;
     }
+    const rect = disc.getBoundingClientRect();
     fromRect.current = rect;
     setMorphGo(false);
     setFly(null);
@@ -219,7 +258,10 @@ export default function OnboardingNew() {
     const t = [
       window.setTimeout(() => setBrandFading(true), BRAND_HOLD_MS),
       window.setTimeout(() => setBrand(false), BRAND_HOLD_MS + BRAND_FADE_MS),
-      window.setTimeout(() => setGathered(true), GATHER_AT_MS),
+      window.setTimeout(() => {
+        gatheredAt.current = Date.now();
+        setGathered(true);
+      }, GATHER_AT_MS),
       window.setTimeout(() => goHi(), TOGETHER_MS),
     ];
     return () => t.forEach(window.clearTimeout);
@@ -336,7 +378,7 @@ export default function OnboardingNew() {
             >
               <span
                 ref={profileRef}
-                className="grid size-[132px] place-items-center rounded-full"
+                className="grid size-[104px] place-items-center rounded-full"
                 style={{
                   backgroundColor: "var(--brandPrimary100)",
                   // Hidden while the flying copy lands here, so there is only ever one Otto.
@@ -347,7 +389,7 @@ export default function OnboardingNew() {
                 <Mascot
                   mood={typing ? "asking" : "happy"}
                   talking={typing}
-                  size={106}
+                  size={84}
                 />
               </span>
               <span
