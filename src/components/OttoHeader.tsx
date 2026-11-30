@@ -37,7 +37,10 @@ export function OttoHeader({
       )}
       <div className="flex min-w-0 flex-1 items-center gap-8">
         <span className="relative shrink-0" aria-hidden="true">
-          <span className="grid size-32 place-items-center overflow-hidden rounded-full bg-brand-surface-subtle">
+          <span
+            data-otto-avatar
+            className="grid size-32 place-items-center overflow-hidden rounded-full bg-brand-surface-subtle"
+          >
             <Mascot mood={mood} talking={talking} size={28} className="mt-2" />
           </span>
           <span className="absolute right-0 bottom-0 size-10 rounded-full border-2 border-surface-page-primary bg-surface-status-success" />

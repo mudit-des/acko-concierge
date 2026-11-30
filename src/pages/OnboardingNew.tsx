@@ -26,6 +26,8 @@ const GATHER_AT_MS = BRAND_HOLD_MS + BRAND_FADE_MS + 2000;
 // After the pills gather and settle, the scene moves on by itself.
 const TOGETHER_MS = GATHER_AT_MS + 4300;
 const MORPH_MS = 900;
+/** How much bigger Otto gets, relative to the disc he rides in, as he settles into the 32px nav avatar (28 of 32 against 88 of 165). */
+const MASCOT_K = 0.875 / 0.533;
 const DEEP_SAGE = "#2c4a3d";
 
 /** "Let's start": on to the first-time home. */
@@ -199,7 +201,8 @@ export default function OnboardingNew() {
   const [brand, setBrand] = useState(!reduce);
   const [brandFading, setBrandFading] = useState(false);
 
-  // Together to the chat: Otto's circle shrinks and slides up into the profile spot while the header arrives.
+  // Together to the chat: Otto's circle shrinks and flies up into the small avatar in the top nav, which fades in as it lands.
+  // The big profile then fades in underneath and Otto starts to talk.
   const profileRef = useRef<HTMLSpanElement>(null);
   const fromRect = useRef<DOMRect | null>(null);
   const [fly, setFly] = useState<{ from: DOMRect; to: DOMRect } | null>(null);
@@ -226,7 +229,9 @@ export default function OnboardingNew() {
   useLayoutEffect(() => {
     if (phase !== "morph") return;
     const from = fromRect.current;
-    const to = profileRef.current?.getBoundingClientRect();
+    const to = document
+      .querySelector("[data-otto-avatar]")
+      ?.getBoundingClientRect();
     if (!from || !to) {
       setPhase("hi");
       return;
@@ -378,25 +383,29 @@ export default function OnboardingNew() {
             >
               <span
                 ref={profileRef}
-                className="grid size-[104px] place-items-center rounded-full"
+                className="grid size-[132px] place-items-center rounded-full"
                 style={{
                   backgroundColor: "var(--brandPrimary100)",
-                  // Hidden while the flying copy lands here, so there is only ever one Otto.
+                  // Appears once Otto has landed in the nav bar.
                   opacity: phase === "morph" ? 0 : 1,
+                  transform: phase === "morph" ? "scale(0.88)" : "none",
+                  transition: reduce
+                    ? "none"
+                    : "opacity 450ms ease, transform 450ms cubic-bezier(.22,.8,.2,1)",
                 }}
                 aria-hidden="true"
               >
                 <Mascot
                   mood={typing ? "asking" : "happy"}
                   talking={typing}
-                  size={84}
+                  size={106}
                 />
               </span>
               <span
                 className="flex flex-col items-center gap-2"
                 style={{
-                  opacity: phase === "morph" && !morphGo ? 0 : 1,
-                  transition: "opacity 450ms ease 500ms",
+                  opacity: phase === "morph" ? 0 : 1,
+                  transition: "opacity 450ms ease 150ms",
                 }}
               >
                 <Typography textStyle="heading-lg" as="p">
@@ -471,7 +480,7 @@ export default function OnboardingNew() {
             <span
               className="relative grid place-items-center"
               style={{
-                transform: morphGo ? "scale(1.5)" : "none",
+                transform: morphGo ? `scale(${MASCOT_K})` : "none",
                 transition: `transform ${MORPH_MS}ms cubic-bezier(.22,.8,.2,1)`,
               }}
             >
