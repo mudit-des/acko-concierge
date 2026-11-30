@@ -237,6 +237,14 @@ export default function States() {
           />
           <Item
             row={{
+              path: "/onboarding-new",
+              title: "Onboarding (new)",
+              summary:
+                "The same start, then the four things Otto takes care of arrive as a swipeable row of cards inside the chat. Let's start opens the first-time home.",
+            }}
+          />
+          <Item
+            row={{
               path: "/story",
               title: "Story",
               summary:

@@ -1,160 +1,52 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@acko/button";
-import { ArrowLeft, ArrowRight } from "@acko/icons";
 import { Typography } from "@acko/typography";
 import { asset } from "../asset";
 import { Bubble, TypingBubble } from "../components/Bubble";
-import { Mascot } from "../components/Mascot";
+import { Mascot, type MascotMood } from "../components/Mascot";
 import { OttoHeader } from "../components/OttoHeader";
 import { WelcomeArt, WelcomeText } from "../components/WelcomeScene";
 import { USE_CASES } from "../data/story";
 import { navigate } from "../router";
 
 /*
- * Onboarding: a brand beat, the pills gathering into Otto, then a chat. Otto says hello, then shows what he takes
- * care of as a row of cards you swipe through, and "Let's start" opens the first-time home.
- * The old /story stays as it is. Acts 2 and 3 of the board (the four quick questions, the garage) are not built.
- * "I already have an account" is left out for now.
+ * Onboarding, from the storyboard: a brand beat, the pills gathering into Otto, "Hi, I'm Otto!", what he does,
+ * a chat intro where Otto introduces himself, then four story cards (buying, servicing, roadside, selling) with a top nav (brand, Skip), the progress bar on the picture, and Otto asking and answering in two bubbles.
+ * The old /story stays as it is. Acts 2 and 3 of the board (the four quick questions, the garage) are not built,
+ * so "Let's get started" and Skip open the chat. "I already have an account" is left out for now.
  */
 
-type Phase = "together" | "morph" | "hi";
+type Phase = "together" | "morph" | "hi" | "story";
 
 const BRAND_HOLD_MS = 1500;
 const BRAND_FADE_MS = 700;
 const GATHER_AT_MS = BRAND_HOLD_MS + 700;
 // After the pills gather and settle, the scene moves on by itself.
 const TOGETHER_MS = GATHER_AT_MS + 4300;
+const STORY_MS = 6000;
 const MORPH_MS = 750;
 const DEEP_SAGE = "#2c4a3d";
+/** Otto's mood on each story card. */
+const MOODS: MascotMood[] = ["happy", "driving", "working", "happy"];
 
-/** "Let's start": on to the first-time home. */
-const done = () => navigate("/chat-new");
+const done = () => navigate("/chat");
 
 /** What Otto says in the chat intro, and how long he "types" before each line. */
 const CHAT = [
   { text: "Hi, I’m Otto!", typeMs: 900 },
-  { text: "Here’s what I take care of. Swipe through.", typeMs: 1500 },
-];
-
-/** The four things Otto takes care of, as swipeable cards inside the chat. */
-const CARDS = [
-  { title: "Buying a car", image: "/illustrations/card-buying.webp" },
-  { title: "Servicing", image: "/illustrations/card-servicing.webp" },
-  { title: "Roadside help", image: "/illustrations/card-roadside.webp" },
+  { text: "Your companion for all things car", typeMs: 1200 },
   {
-    title: "Selling or exchanging",
-    image: "/illustrations/card-sellexchange.webp",
+    text: "No more car headaches. I’ll handle the buying, selling, maintenance, and insurance for you.",
+    typeMs: 1800,
   },
-].map((c, i) => ({
-  ...c,
-  line: USE_CASES[i].heading,
-  alt: USE_CASES[i].imageAlt,
-}));
-
-/** A row of cards you swipe through, with a quiet "1 of 4" under it. On wide screens, arrows do the swiping. */
-function CardRow({ reduce }: { reduce: boolean }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState(0);
-  const step = () => {
-    const first = track.current?.firstElementChild as HTMLElement | undefined;
-    return first ? first.offsetWidth + 12 : 1;
-  };
-  const onScroll = () => {
-    const el = track.current;
-    if (el)
-      setI(Math.min(CARDS.length - 1, Math.round(el.scrollLeft / step())));
-  };
-  const go = (d: number) =>
-    track.current?.scrollBy({
-      left: d * step(),
-      behavior: reduce ? "auto" : "smooth",
-    });
-  return (
-    <div className="flex flex-col gap-8 pt-8">
-      <div
-        ref={track}
-        onScroll={onScroll}
-        role="group"
-        aria-label="What Otto takes care of"
-        className="-mx-16 flex snap-x snap-mandatory scroll-px-16 gap-12 overflow-x-auto px-16 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {CARDS.map((c, n) => (
-          <article
-            key={c.title}
-            aria-label={`${n + 1} of ${CARDS.length}: ${c.title}`}
-            className="w-[78%] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-3xl border border-border-default-soft bg-surface-card-default"
-          >
-            <div
-              className="h-[168px]"
-              style={{ backgroundColor: "var(--brandPrimary100)" }}
-            >
-              <img
-                src={asset(c.image)}
-                alt={c.alt}
-                decoding="async"
-                className="size-full object-cover"
-              />
-            </div>
-            <div className="flex flex-col gap-4 p-16">
-              <Typography textStyle="label-lg-semibold">{c.title}</Typography>
-              <Typography textStyle="body-md-regular" color="secondary">
-                {c.line}
-              </Typography>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div className="flex items-center gap-12">
-        <span className="flex items-center gap-4" aria-hidden="true">
-          {CARDS.map((c, n) => (
-            <span
-              key={c.title}
-              className="h-8 rounded-full transition-all duration-200"
-              style={{
-                width: n === i ? 24 : 8,
-                backgroundColor:
-                  n === i
-                    ? "var(--brandPrimary600)"
-                    : "var(--borderDefaultMedium)",
-              }}
-            />
-          ))}
-        </span>
-        <Typography textStyle="helper-sm-regular" color="secondary">
-          {`${i + 1} of ${CARDS.length}`}
-        </Typography>
-        <span className="ml-auto hidden gap-8 [@media(hover:hover)]:flex">
-          <Button
-            variant="secondary"
-            size="xs"
-            iconOnly
-            iconLeft={<ArrowLeft aria-hidden="true" />}
-            aria-label="Previous card"
-            onClick={() => go(-1)}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="secondary"
-            size="xs"
-            iconOnly
-            iconLeft={<ArrowRight aria-hidden="true" />}
-            aria-label="Next card"
-            onClick={() => go(1)}
-          >
-            Next
-          </Button>
-        </span>
-      </div>
-    </div>
-  );
-}
+];
 
 export default function Onboarding() {
   const reduce = useRef(
     window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   ).current;
   const [phase, setPhase] = useState<Phase>("together");
+  const [story, setStory] = useState(0);
   const [gathered, setGathered] = useState(reduce);
   const gatheredRef = useRef(reduce);
   gatheredRef.current = gathered;
@@ -260,6 +152,12 @@ export default function Onboarding() {
   };
   const chatDone = shown >= CHAT.length;
 
+  const nextStory = () =>
+    story + 1 < USE_CASES.length ? setStory(story + 1) : done();
+
+  // Swipe: left for the next card, right for the previous one.
+  const touch = useRef<number | null>(null);
+
   const bg = "var(--surfacePagePrimary)";
 
   return (
@@ -322,18 +220,7 @@ export default function Onboarding() {
             </header>
 
             {/* Profile: the first look at Otto */}
-            <div
-              className="flex flex-col items-center gap-12 overflow-hidden pt-32"
-              style={{
-                // Once the cards arrive the big profile gives its room up to them.
-                maxHeight: chatDone ? 0 : 260,
-                paddingTop: chatDone ? 0 : undefined,
-                opacity: chatDone ? 0 : 1,
-                transition: reduce
-                  ? "none"
-                  : "max-height 500ms ease, opacity 300ms ease, padding 500ms ease",
-              }}
-            >
+            <div className="flex flex-col items-center gap-12 pt-32">
               <span
                 ref={profileRef}
                 className="grid size-[132px] place-items-center rounded-full"
@@ -367,7 +254,7 @@ export default function Onboarding() {
             </div>
 
             <div
-              className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-y-auto px-16 pb-[max(24px,env(safe-area-inset-bottom))]"
+              className="flex flex-1 flex-col justify-end gap-4 px-16 pb-[max(24px,env(safe-area-inset-bottom))]"
               aria-live="polite"
             >
               <Typography
@@ -385,19 +272,149 @@ export default function Onboarding() {
               ))}
               {typing && <TypingBubble />}
               {chatDone && (
-                <div className="reveal-up flex flex-col">
-                  <CardRow reduce={reduce} />
-                  <div className="flex justify-end pt-12">
-                    <Button size="sm" onClick={done}>
-                      Let’s start
-                    </Button>
-                  </div>
+                <div className="reveal-up flex justify-end pt-12">
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setStory(0);
+                      setPhase("story");
+                    }}
+                  >
+                    Show me how
+                  </Button>
                 </div>
               )}
             </div>
           </div>
         )}
 
+        {phase === "story" && (
+          <div
+            className="flex h-full flex-col"
+            onPointerDown={(e) => (touch.current = e.clientX)}
+            onPointerUp={(e) => {
+              if (touch.current === null) return;
+              const dx = e.clientX - touch.current;
+              touch.current = null;
+              if (dx < -50) nextStory();
+              else if (dx > 50 && story > 0) setStory(story - 1);
+            }}
+          >
+            <header className="flex items-center border-b border-border-default-soft px-16 pt-[max(8px,env(safe-area-inset-top))] pb-8">
+              <div className="min-w-0 flex-1">
+                <OttoHeader mood={MOODS[story]} />
+              </div>
+              <button
+                type="button"
+                onClick={done}
+                className="min-h-36 shrink-0 rounded-full px-12 text-text-primary/70 outline-none focus-visible:outline-2 focus-visible:outline-brand-selection-default"
+              >
+                <Typography
+                  textStyle="label-lg-semibold"
+                  as="span"
+                  style={{ color: "inherit" }}
+                >
+                  Skip
+                </Typography>
+              </button>
+            </header>
+            <div className="flex min-h-0 flex-1 flex-col px-20 pt-16 pb-[max(32px,env(safe-area-inset-bottom))]">
+              {/* The picture, with the progress bars on top of it */}
+              <div
+                key={story}
+                className="reveal-up relative min-h-0 flex-1 overflow-hidden rounded-[28px] bg-brand-surface-subtle"
+              >
+                <img
+                  src={asset(USE_CASES[story].image)}
+                  alt={USE_CASES[story].imageAlt}
+                  decoding="async"
+                  className="absolute inset-0 size-full object-cover"
+                  style={{ objectPosition: "50% 52%" }}
+                />
+                {/* A soft shade at the top, so the bars read on light pictures too */}
+                <div
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[96px]"
+                  style={{
+                    background:
+                      "linear-gradient(to bottom, rgba(20,34,27,0.34), rgba(20,34,27,0))",
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-x-12 top-12 flex items-center">
+                  <ol
+                    className="flex flex-1 gap-6"
+                    aria-label={`Story ${story + 1} of ${USE_CASES.length}`}
+                  >
+                    {USE_CASES.map((u, i) => (
+                      <li
+                        key={u.id}
+                        className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/45"
+                      >
+                        {i < story || (reduce && i === story) ? (
+                          <span className="absolute inset-0 bg-white" />
+                        ) : (
+                          i === story && (
+                            <span
+                              key={story}
+                              className="story-fill absolute inset-y-0 left-0 bg-white"
+                              style={{
+                                ["--storyDuration" as string]: `${STORY_MS}ms`,
+                              }}
+                              onAnimationEnd={nextStory}
+                            />
+                          )
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+
+              {/* Otto: the question, then the answer, as two messages */}
+              <div
+                key={`t${story}`}
+                className="reveal-up mt-16 flex items-end gap-8"
+                style={{ animationDelay: "120ms" }}
+              >
+                <span className="grid size-36 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-surface-subtle">
+                  <Mascot mood={MOODS[story]} size={32} className="mt-2" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+                  <Bubble from="concierge" fit>
+                    {USE_CASES[story].topic}
+                  </Bubble>
+                  <Bubble from="concierge" fit>
+                    <span
+                      role="heading"
+                      aria-level={1}
+                      className="text-balance"
+                    >
+                      {USE_CASES[story].heading}
+                    </span>
+                  </Bubble>
+                </div>
+              </div>
+
+              {/* Previous and Next, as small as "Show me how": Previous only once there is one to go back to */}
+              <div className="flex items-center justify-end gap-8 pt-16">
+                {story > 0 && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setStory(story - 1)}
+                  >
+                    Previous
+                  </Button>
+                )}
+                <Button size="sm" onClick={nextStory}>
+                  {story + 1 === USE_CASES.length
+                    ? "Let’s get started"
+                    : "Next"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
         {fly && (
           <span
             aria-hidden="true"

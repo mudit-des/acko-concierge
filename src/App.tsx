@@ -5,6 +5,7 @@ import { FinanceApply, FinanceBank } from "./pages/Finance";
 import FullPayment from "./pages/FullPayment";
 import Insurance from "./pages/Insurance";
 import Onboarding from "./pages/Onboarding";
+import OnboardingNew from "./pages/OnboardingNew";
 import { INS_BASE, isInsStep } from "./data/insurance";
 import LoanApplication from "./pages/LoanApplication";
 import { FULL_BASE, isFullStep } from "./data/fullPayment";
@@ -25,6 +26,7 @@ import { navigate, useLocation } from "./router";
 /*
  * Routes
  *   /onboarding                the onboarding: brand, Otto, a chat intro, story cards (the root address opens it)
+ *   /onboarding-new            the newer onboarding: the four cards arrive as a swipeable row inside the chat
  *   /story                     the older opening animation and stories, full screen
  *   /chat                      the chat: the whole app after the stories (/home redirects here)
  *   /chat-new                  the first-time home: Otto introduces itself, then every action as grouped pills (?view=grid for the icon grid)
@@ -69,6 +71,7 @@ export default function App() {
   const known =
     path === "/story" ||
     path === "/onboarding" ||
+    path === "/onboarding-new" ||
     path === "/chat" ||
     path === "/chat-1" ||
     path === "/chat-new" ||
@@ -99,6 +102,7 @@ export default function App() {
   if (path === FINANCE_APPLY_PATH) return <FinanceApply search={search} />;
   if (path === "/story") return <Story />;
   if (path === "/onboarding") return <Onboarding />;
+  if (path === "/onboarding-new") return <OnboardingNew />;
   if (path === "/chat") return <Chat />;
   if (path === "/chat-1") return <Chat browse path="/chat-1" />;
   if (path === "/chat-new") return <Chat first path="/chat-new" />;
