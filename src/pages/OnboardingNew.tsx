@@ -12,7 +12,7 @@ import { navigate } from "../router";
 
 /*
  * Onboarding: a brand beat, the pills gathering into Otto, then a chat. Otto says hello, then shows what he takes
- * care of as a row of cards you swipe through, and "Let's start" opens the first-time home.
+ * care of as a row of cards you swipe through, and "Let's start" opens the chat.
  * The old /story stays as it is. Acts 2 and 3 of the board (the four quick questions, the garage) are not built.
  * "I already have an account" is left out for now.
  */
@@ -30,8 +30,8 @@ const MORPH_MS = 900;
 const MASCOT_K = 0.875 / 0.533;
 const DEEP_SAGE = "#2c4a3d";
 
-/** "Let's start": on to the first-time home. */
-const done = () => navigate("/chat-new");
+/** "Let's start": on to the chat. */
+const done = () => navigate("/chat");
 
 /** What Otto says in the chat intro, and how long he "types" before each line. */
 const CHAT = [

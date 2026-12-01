@@ -240,7 +240,7 @@ export default function States() {
               path: "/onboarding-new",
               title: "Onboarding (new)",
               summary:
-                "The same start, then the four things Otto takes care of arrive as a swipeable row of cards inside the chat. Let's start opens the first-time home.",
+                "The same start, then the four things Otto takes care of arrive as a swipeable row of cards inside the chat. Let's start opens the chat.",
             }}
           />
           <Item

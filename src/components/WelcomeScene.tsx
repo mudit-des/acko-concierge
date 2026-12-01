@@ -141,7 +141,7 @@ export function WelcomeText({
             transition: `all 1s ${EASE}`,
           }}
         >
-          Car ownership is scattered.
+          Car ownership is scattered
         </Typography>
         <Typography
           textStyle="heading-xl"
@@ -156,7 +156,7 @@ export function WelcomeText({
             transition: `all 1s ${EASE} ${gathered ? ".9s" : "0s"}`,
           }}
         >
-          Otto brings it all together.
+          Otto brings it all together
         </Typography>
       </div>
       <Typography
