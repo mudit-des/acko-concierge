@@ -25,8 +25,8 @@ import { navigate, useLocation } from "./router";
 
 /*
  * Routes
- *   /onboarding                the onboarding: brand, Otto, a chat intro, story cards (the root address opens it)
- *   /onboarding-new            the newer onboarding: the four cards arrive as a swipeable row inside the chat
+ *   /onboarding                the onboarding: brand, Otto, a chat intro, story cards
+ *   /onboarding-new            the newer onboarding: Otto minimises into the nav bar, the four cards arrive as a swipeable row inside the chat (the root address opens it)
  *   /story                     the older opening animation and stories, full screen
  *   /chat                      the chat: the whole app after the stories (/home redirects here)
  *   /chat-new                  the first-time home: Otto introduces itself, then every action as grouped pills (?view=grid for the icon grid)
@@ -56,7 +56,7 @@ export default function App() {
 
   const redirect =
     path === "/" || path === "/welcome"
-      ? "/onboarding"
+      ? "/onboarding-new"
       : path === "/home" || path === "/chat-2"
         ? "/chat"
         : path === "/buy-car" ||

@@ -36,8 +36,14 @@ const done = () => navigate("/chat-new");
 /** What Otto says in the chat intro, and how long he "types" before each line. */
 const CHAT = [
   { text: "Hi, I’m Otto!", typeMs: 900 },
-  { text: "Here’s what I take care of. Swipe through.", typeMs: 1500 },
+  { text: "Your companion for all things car", typeMs: 1200 },
+  {
+    text: "No more car headaches. I’ll handle the buying, selling, maintenance, and insurance for you.",
+    typeMs: 1800,
+  },
 ];
+/** What Otto says once the customer taps "Show me how", just before the cards. */
+const CARDS_LINE = "Here’s what I take care of. Swipe through.";
 
 /** The four things Otto takes care of, as swipeable cards inside the chat. */
 const CARDS = [
@@ -203,7 +209,6 @@ export default function OnboardingNew() {
 
   // Together to the chat: Otto's circle shrinks and flies up into the small avatar in the top nav, which fades in as it lands.
   // The big profile then fades in underneath and Otto starts to talk.
-  const profileRef = useRef<HTMLSpanElement>(null);
   const fromRect = useRef<DOMRect | null>(null);
   const [fly, setFly] = useState<{ from: DOMRect; to: DOMRect } | null>(null);
   const [morphGo, setMorphGo] = useState(false);
@@ -306,6 +311,18 @@ export default function OnboardingNew() {
     setTyping(false);
   };
   const chatDone = shown >= CHAT.length;
+  // After "Show me how": the customer's reply, a moment of typing, then the cards.
+  const [asked, setAsked] = useState(false);
+  const [cardsIn, setCardsIn] = useState(false);
+  useEffect(() => {
+    if (!asked) return;
+    if (reduce) {
+      setCardsIn(true);
+      return;
+    }
+    const id = window.setTimeout(() => setCardsIn(true), 1100);
+    return () => window.clearTimeout(id);
+  }, [asked, reduce]);
 
   const bg = "var(--surfacePagePrimary)";
 
@@ -368,58 +385,13 @@ export default function OnboardingNew() {
               />
             </header>
 
-            {/* Profile: the first look at Otto */}
-            <div
-              className="flex flex-col items-center gap-12 overflow-hidden pt-32"
-              style={{
-                // Once the cards arrive the big profile gives its room up to them.
-                maxHeight: chatDone ? 0 : 260,
-                paddingTop: chatDone ? 0 : undefined,
-                opacity: chatDone ? 0 : 1,
-                transition: reduce
-                  ? "none"
-                  : "max-height 500ms ease, opacity 300ms ease, padding 500ms ease",
-              }}
-            >
-              <span
-                ref={profileRef}
-                className="grid size-[132px] place-items-center rounded-full"
-                style={{
-                  backgroundColor: "var(--brandPrimary100)",
-                  // Appears once Otto has landed in the nav bar.
-                  opacity: phase === "morph" ? 0 : 1,
-                  transform: phase === "morph" ? "scale(0.88)" : "none",
-                  transition: reduce
-                    ? "none"
-                    : "opacity 450ms ease, transform 450ms cubic-bezier(.22,.8,.2,1)",
-                }}
-                aria-hidden="true"
-              >
-                <Mascot
-                  mood={typing ? "asking" : "happy"}
-                  talking={typing}
-                  size={106}
-                />
-              </span>
-              <span
-                className="flex flex-col items-center gap-2"
-                style={{
-                  opacity: phase === "morph" ? 0 : 1,
-                  transition: "opacity 450ms ease 150ms",
-                }}
-              >
-                <Typography textStyle="heading-lg" as="p">
-                  Otto
-                </Typography>
-                <Typography textStyle="body-md-regular" color="secondary">
-                  Your car companion
-                </Typography>
-              </span>
-            </div>
-
             <div
               className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-y-auto px-16 pb-[max(24px,env(safe-area-inset-bottom))]"
               aria-live="polite"
+              style={{
+                opacity: phase === "morph" ? 0 : 1,
+                transition: reduce ? "none" : "opacity 350ms ease",
+              }}
             >
               <Typography
                 textStyle="helper-sm-regular"
@@ -435,15 +407,33 @@ export default function OnboardingNew() {
                 </Bubble>
               ))}
               {typing && <TypingBubble />}
-              {chatDone && (
-                <div className="reveal-up flex flex-col">
-                  <CardRow reduce={reduce} />
-                  <div className="flex justify-end pt-12">
-                    <Button size="sm" onClick={done}>
-                      Let’s start
-                    </Button>
-                  </div>
+              {chatDone && !asked && (
+                <div className="reveal-up flex justify-end pt-12">
+                  <Button size="sm" onClick={() => setAsked(true)}>
+                    Show me how
+                  </Button>
                 </div>
+              )}
+              {asked && (
+                <Bubble from="customer" animate={!reduce}>
+                  Show me how
+                </Bubble>
+              )}
+              {asked && !cardsIn && <TypingBubble />}
+              {cardsIn && (
+                <>
+                  <Bubble from="concierge" fit animate={!reduce}>
+                    {CARDS_LINE}
+                  </Bubble>
+                  <div className="reveal-up flex flex-col">
+                    <CardRow reduce={reduce} />
+                    <div className="flex justify-end pt-12">
+                      <Button size="sm" onClick={done}>
+                        Let’s start
+                      </Button>
+                    </div>
+                  </div>
+                </>
               )}
             </div>
           </div>
