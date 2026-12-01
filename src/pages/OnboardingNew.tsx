@@ -46,15 +46,16 @@ const CHAT = [
 const CARDS_LINE = "Here’s what I take care of. Swipe through.";
 
 /** The four things Otto takes care of, as swipeable cards inside the chat. */
-const CARDS = [
-  { title: "Buying a car", image: "/illustrations/story-buying.webp" },
-  { title: "Servicing", image: "/illustrations/story-servicing.webp" },
-  { title: "Roadside help", image: "/illustrations/story-roadside.webp" },
+const CARD_ART: { title: string; image: string; scale?: number; y?: string }[] = [
+  { title: "Buying a car", image: "/illustrations/onb-buying.webp", scale: 1.3, y: "2%" },
+  { title: "Servicing", image: "/illustrations/onb-servicing.webp" },
+  { title: "Roadside help", image: "/illustrations/onb-roadside.webp" },
   {
     title: "Selling or exchanging",
-    image: "/illustrations/story-sellexchange.webp",
+    image: "/illustrations/onb-sellexchange.webp",
   },
-].map((c, i) => ({
+];
+const CARDS = CARD_ART.map((c, i) => ({
   ...c,
   line: USE_CASES[i].heading,
   alt: USE_CASES[i].imageAlt,
@@ -129,15 +130,20 @@ function CardRow({ reduce }: { reduce: boolean }) {
             className="w-[78%] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-3xl border border-border-default-soft bg-surface-card-default"
           >
             <div
-              className="h-[280px]"
-              style={{ backgroundColor: "var(--brandPrimary100)" }}
+              className="h-[280px] overflow-hidden"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 50%, #fdf8f4 0%, #f6f1ee 60%, #eeeae8 100%)",
+              }}
             >
               <img
                 src={asset(c.image)}
                 alt={c.alt}
                 decoding="async"
-                className="size-full object-cover"
-                style={{ objectPosition: "50% 54%" }}
+                className="size-full object-contain p-2"
+                style={{
+                  transform: `translateY(${c.y ?? "0"}) scale(${c.scale ?? 1.04})`,
+                }}
               />
             </div>
             <div className="flex flex-col gap-4 p-16">
